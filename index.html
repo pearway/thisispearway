@@ -865,6 +865,18 @@ const PBX=0,PBZ=-34;
  planter(-2.9,-39,false); planter(3.0,-55,true); planter(-2.7,-63,false);
 })();
 
+/* ===== 돌출 네온 간판 — 브랜드가 걸린 상업 거리 ===== */
+(function signboards(){
+ const brands=[{t:'치킨파머스',c:'#ffd400'},{t:'다락',c:'#3d7bff'},{t:'페어타입',c:'#00d84a'},{t:'플로르몽드',c:'#ff2bd6'},{t:'페어웨이',c:'#ff2bd6'},{t:'우선담',c:'#ffd400'},{t:'PEARTYPE',c:'#00d84a'},{t:'FLORMONDE',c:'#3d7bff'}];
+ function blade(s,z,b,y){const wx=s*(W-.1);const g=new THREE.Group();g.position.set(wx,y,z);const L=1.45;
+  const box=new THREE.Mesh(new THREE.BoxGeometry(L,.56,.1),new THREE.MeshStandardMaterial({color:'#0b0c12',roughness:.7}));box.position.set(-s*(L/2+.05),0,0);g.add(box);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.14,.05,.05),new THREE.MeshStandardMaterial({color:'#15161d'}));arm.position.set(-s*.07,.22,0);g.add(arm);
+  const mk=()=>wmat(wcv(L,.56,(x,w,h,px)=>{x.clearRect(0,0,w,h);x.fillStyle=b.c;x.shadowColor=b.c;x.shadowBlur=px*.06;x.textAlign='center';x.textBaseline='middle';let fz=px*.4;x.font=`${fz}px "PT-PearSans","Noto Sans KR"`;while(fz>9&&x.measureText(b.t).width>w*.9){fz-=2;x.font=`${fz}px "PT-PearSans","Noto Sans KR"`}x.fillText(b.t,w/2,h/2)},300));
+  [1,-1].forEach(f=>{const p=new THREE.Mesh(new THREE.PlaneGeometry(L,.56),mk());p.position.set(-s*(L/2+.05),0,f*.056);p.rotation.y=f>0?0:Math.PI;g.add(p)});
+  S.add(g);wallGlow(wx-s*(L/2+.05),y,z,L*1.5,1.0,0,b.c,.13);}
+ let bi=0;for(let z=-7;z>-76;z-=8.5){blade(1,z,brands[bi++%brands.length],3.95);blade(-1,z-4.2,brands[bi++%brands.length],3.95);}
+})();
+
 function nearScooter(){return scooter&&!riding&&Math.hypot(scooter.position.x-player.position.x,scooter.position.z-player.position.z)<1.6}
 const scIt={pos:SCP,r:1.6,txt:'스케이트보드 타기 (F)',act:()=>toggleRide()};inter.push(scIt);
 function toggleRide(){if(!scooter)return;if(riding){riding=false;player.position.y=0;S.attach(scooter);scooter.position.set(player.position.x+Math.sin(player.rotation.y+1.6)*.55,0,player.position.z+Math.cos(player.rotation.y+1.6)*.55);scooter.position.y=0;
