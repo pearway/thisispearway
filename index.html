@@ -1375,7 +1375,8 @@ addEventListener('resize',()=>{if(AR.on){stkSize();drawStk()}});
 function newCur(){const n=ST.floor,top=ST.blocks[ST.blocks.length-1];const sp=170+Math.min(380,n*12);const fromL=n%2===0;
  if(n%5===0){ST.font=GF[(n/5)%GF.length];$('afont').textContent='FONT · '+ST.font[1];if(n)fx('NEW FONT · '+ST.font[1])}
  ST.cur={x:fromL?0:ST.W-top.w,w:top.w,y:ST.blocks.length,dir:fromL?1:-1,sp,ch:PHRASE[ST.blocks.length%PHRASE.length],col:COLS[ST.blocks.length%4],font:ST.font[0]}}
-function aStart(){stkSize();ST.blocks=[{x:(ST.W-ST.base)/2,w:ST.base,y:0,ch:'페',col:COLS[0],font:GF[0][0]}];ST.falls=[];ST.cam=ST.camT=0;ST.floor=0;ST.combo=0;ST.font=GF[0];newCur();AR.run=true;AR.last=performance.now();$('ascr').style.display='none';aHud()}
+function aStart(){stkSize();ST.blocks=[{x:(ST.W-ST.base)/2,w:ST.base,y:0,ch:'페',col:COLS[0],font:GF[0][0]}];ST.falls=[];ST.cam=ST.camT=0;ST.floor=0;ST.combo=0;ST.font=GF[0];newCur();AR.run=true;AR.last=performance.now();$('ascr').style.display='none';aHud();
+ AR.tok=null;fetch(PWAPI+'/coupon-issue',{method:'POST',headers:PWH,body:JSON.stringify({action:'start',device:pwVid()})}).then(r=>r.json()).then(d=>{AR.tok=d&&d.token||null}).catch(()=>{})}
 function aHud(){$('ast').textContent=ST.floor;$('asc').textContent=Math.max(AR.best,ST.floor);$('tbar').firstChild.style.width=Math.min(100,ST.floor/GOAL*100)+'%';$('tbar').classList.remove('low')}
 function fx(txt,bad){const d=document.createElement('div');d.className='pop'+(bad?' bad':'');d.textContent=txt;$('afx').append(d);setTimeout(()=>d.remove(),800)}
 function aDrop(){if(!AR.run||!ST.cur)return;const c=ST.cur,top=ST.blocks[ST.blocks.length-1];const l=Math.max(c.x,top.x),r=Math.min(c.x+c.w,top.x+top.w),ov=r-l;
@@ -1414,7 +1415,7 @@ function cpShow(c,note){$('coupon').style.display='block';$('aget').style.displa
  $('amsg').innerHTML=(note?`<span class="err">${note}</span><br>`:'')+`peartype.kr 사용 라이선스(폰트당 9,900원)를 결제할 때 쿠폰 칸에 입력하면 500원 할인돼요 · ${ds}`;
  $('acopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(c.code).then(()=>$('acopy').textContent='복사됨',()=>$('acopy').textContent='코드를 길게 눌러 복사')}}
 function cpWire(){const b=$('aget');if(!b)return;b.onclick=()=>{b.disabled=true;b.textContent='발급 중…';
- fetch(PWAPI+'/coupon-issue',{method:'POST',headers:PWH,body:JSON.stringify({device:pwVid(),stage:Math.max(ST.floor,GOAL)})}).then(r=>r.json().then(d=>({ok:r.ok,st:r.status,d})))
+ fetch(PWAPI+'/coupon-issue',{method:'POST',headers:PWH,body:JSON.stringify({device:pwVid(),stage:Math.max(ST.floor,GOAL),token:AR.tok||''})}).then(r=>r.json().then(d=>({ok:r.ok,st:r.status,d})))
   .then(({ok,st,d})=>{if(ok&&d.code){try{localStorage.setItem('pw_coupon',JSON.stringify(d))}catch(e){}cpShow(d);qMark('arc')}else{const sv=cpSaved();if(sv&&sv.code)cpShow(sv,d.err||'');else{b.disabled=false;b.textContent='다시 시도';if(st===429)b.style.display='none';$('coupon').style.display='block';$('acode').textContent='';$('amsg').innerHTML=`<span class="err">${d.err||'발급하지 못했어요.'}</span>`;$('acopy').parentNode.style.display='none'}}})
   .catch(()=>{b.disabled=false;b.textContent='다시 시도';$('coupon').style.display='block';$('acode').textContent='';$('amsg').innerHTML='<span class="err">네트워크 문제로 발급하지 못했어요. 잠시 후 다시 눌러주세요.</span>';$('acopy').parentNode.style.display='none'})}}
 function aWin(){aScreen(`<div class="mono">CLEAR · ${GOAL}F 달성</div><div class="big">${GOAL}F</div>${cpHTML()}<button class="abtn alt" id="acont">계속 쌓기</button>`);cpWire();
