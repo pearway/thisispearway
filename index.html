@@ -61,7 +61,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 .star{display:grid;place-items:center;width:32px;height:32px;background:var(--yel);color:var(--ink);font:600 15px "IBM Plex Mono"}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--yel);outline-offset:3px}
 /* loader */
-#load{position:fixed;inset:0;z-index:20;background:#1466ff url(img/p01.jpg) center/cover no-repeat;display:grid;align-items:end;padding:clamp(20px,5vw,56px);transition:opacity .9s}
+#load{position:fixed;inset:0;z-index:20;background:radial-gradient(120% 90% at 50% 38%,#1a1230,#07070d 72%);display:grid;align-items:end;padding:clamp(20px,5vw,56px);transition:opacity .9s}
+#load .in{position:relative}#load .in::before{content:"LOADING";position:absolute;left:0;bottom:30px;font:600 12px/1 "IBM Plex Mono",monospace;letter-spacing:.4em;color:#ff2bd6;text-shadow:0 0 12px rgba(255,43,214,.6)}
 #load.gone{opacity:0;pointer-events:none}#load .mono{color:#fff;text-align:right}
 #bar{height:4px;background:rgba(0,0,0,.6);margin:0 0 10px}#bar i{display:block;height:100%;width:0;background:var(--yel);box-shadow:0 0 12px var(--yel);transition:width .2s}
 /* viewer panel */
@@ -554,11 +555,11 @@ function flormonde(){const g=new THREE.Group();const R0=.118,AP=R0*Math.cos(Math
 // lobby LED wall — main film from the old pearway.kr
 {const v=document.createElement('video');v.src=VSRC('vid/hero.mp4');v.muted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;
  const kick=()=>{v.play().catch(()=>{})};kick();ZV.push([v,p=>p.z>-9]);addEventListener('pointerdown',kick,{once:true});addEventListener('keydown',kick,{once:true});
- const zc=4.6,sw=7.2,sh=sw*9/16,yc=.6+sh/2;
+ const zc=4.6,sw=9.4,sh=sw*9/16,yc=.5+sh/2;
  const frame=new THREE.Mesh(new THREE.BoxGeometry(.12,sh+.16,sw+.16),new THREE.MeshStandardMaterial({color:'#05050a',roughness:.3,metalness:.5}));frame.position.set(W-.06,yc,zc);S.add(frame);
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(sw,sh),vidMat(v,'img/hero.jpg'));scr.position.set(W-.125,yc,zc);scr.rotation.y=-Math.PI/2;S.add(scr);
  floorGlow(W-1.6,zc-1.8,2.6,'#ff2bd6',.4);floorGlow(W-1.6,zc+1.8,2.6,'#3d7bff',.4);
- const tag=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.2),new THREE.MeshBasicMaterial({map:tex(label('페어웨이 메인 필름','',1024,94,C.ink,'#fff27a',44))}));tag.position.set(W-.02,.38,zc+sw/2-1.1);tag.rotation.y=-Math.PI/2;S.add(tag)}
+ }
 // fortune booth (lobby)
 let arcG=null,fortG=null,fortBall=null;
 {const g=new THREE.Group();fortG=g;const mInk=new THREE.MeshStandardMaterial({color:C.ink,roughness:.4,metalness:.3});
