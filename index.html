@@ -717,10 +717,11 @@ function buildRoom(r){const S_=SEC[r.k],{xf,xb,u,zc,x0,x1,z0,z1,RW,RD}=r,xm=(x0+
  {const m=new THREE.Mesh(new THREE.BoxGeometry(.02,.03,RW),bb);m.position.set(xb-u*.02,.05,zc);S.add(m)}
  const lm=new THREE.MeshBasicMaterial({color:'#fff6ea',toneMapped:false});
  for(let b=2;b<RD-.8;b+=3.2){const pl=new THREE.Mesh(new THREE.PlaneGeometry(.08,1.6),lm);pl.rotation.x=Math.PI/2;pl.position.set(xf+u*b,RH-.01,zc);S.add(pl)}
- const tw=Math.min(RW*.72,6.2),tcv=wcv(tw,.8,(g,w,h,px)=>{g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#17181d';let f=h*.5;g.font=`${f}px "${S_.f}","Noto Sans KR"`;while(g.measureText(S_.ko).width>w*.7&&f>12){f-=2;g.font=`${f}px "${S_.f}","Noto Sans KR"`}
+ const panelBack=r.k!=='do'&&WORKS.some(w=>w.k===r.k&&w.vin);
+ if(!panelBack){const tw=Math.min(RW*.72,6.2),tcv=wcv(tw,.8,(g,w,h,px)=>{g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle='#17181d';let f=h*.5;g.font=`${f}px "${S_.f}","Noto Sans KR"`;while(g.measureText(S_.ko).width>w*.7&&f>12){f-=2;g.font=`${f}px "${S_.f}","Noto Sans KR"`}
   g.fillText(S_.ko,w/2,h*.56);const lw=Math.min(w*.5,g.measureText(S_.ko).width+px*.3);g.fillStyle=S_.c;g.fillRect((w-lw)/2,h*.64,lw,Math.max(3,h*.035));
   g.font=`600 ${px*.085}px "IBM Plex Mono","Noto Sans KR"`;g.fillStyle='#4a4c55';g.fillText(S_.n+'  ·  '+S_.d,w/2,h*.88)},260);
- const tt=new THREE.Mesh(new THREE.PlaneGeometry(tw,.8),new THREE.MeshBasicMaterial({map:tex(tcv),transparent:true,depthWrite:false}));tt.rotation.y=u>0?-Math.PI/2:Math.PI/2;tt.position.set(xb-u*.02,3.55,zc);S.add(tt);
+ const tt=new THREE.Mesh(new THREE.PlaneGeometry(tw,.8),new THREE.MeshBasicMaterial({map:tex(tcv),transparent:true,depthWrite:false}));tt.rotation.y=u>0?-Math.PI/2:Math.PI/2;tt.position.set(xb-u*.02,3.55,zc);S.add(tt)}
  const sh=SHOPS.find(q=>q.k===r.k),dz=r.k==='do'?-34.3-1.525:doorZ(sh.s,sh.z);
  {const ry=u>0?Math.PI/2:-Math.PI/2,a0=dz-DW_/2,a1=dz+DW_/2; // 정면 벽 안쪽 마감(문 자리 비움)
   [[z0,a0,0,RH],[a1,z1,0,RH],[a0,a1,2.62,RH]].forEach(([za,zb,ya,yb])=>{if(zb-za<.01)return;const m=new THREE.Mesh(new THREE.PlaneGeometry(zb-za,yb-ya),wmB);m.rotation.y=ry;m.position.set(xf+u*.01,(ya+yb)/2,(za+zb)/2);S.add(m)})}
@@ -783,8 +784,22 @@ function storefront(k,x,z,ry,opt={}){const S_=SEC[k],SW=4.6,g=new THREE.Group();
  const d={k,p:dp,n,yaw:opt.yaw||0};DOORS.push(d);
  void door;
  void fas;return d}
+/* ---- 실내 안쪽 벽 글 판: 제목(왼쪽 위) + 본문, 작품 액자와 위아래 선 맞춤 ---- */
+function roomTextCv(cv,S_,vin,VW,VH){const PX=330;cv.width=Math.round(VW*PX);cv.height=Math.round(VH*PX);const g=cv.getContext('2d');const W_=cv.width,H_=cv.height;g.clearRect(0,0,W_,H_);g.textBaseline='top';g.textAlign='left';
+ const tf=Math.round(H_*.17);g.fillStyle='#17181d';g.font=`${tf}px "${S_.f}","Noto Sans KR"`;g.fillText(S_.ko,0,0);
+ const tw=g.measureText(S_.ko).width;g.fillStyle=S_.c;g.fillRect(0,tf*1.12,Math.min(W_,tw),Math.max(3,H_*.012));
+ g.font=`600 ${Math.round(H_*.042)}px "IBM Plex Mono","Noto Sans KR"`;g.fillStyle='#4a4c55';g.fillText(S_.n+'  ·  '+S_.d,0,tf*1.26);
+ const top=tf*1.26+H_*.085,avail=H_-top;
+ const wrap=(t,max)=>{const out=[];let line='';for(const ch of t){const tl=line+ch;if(g.measureText(tl).width>max&&line){const sp=line.lastIndexOf(' ');if(sp>0){out.push(line.slice(0,sp));line=line.slice(sp+1)+ch}else{out.push(line);line=ch}}else line=tl}if(line)out.push(line);return out};
+ let fs=Math.round(H_*.11),lines;
+ for(;fs>10;fs--){g.font=`${fs}px "PT-PearSansR","Noto Sans KR"`;lines=vin.t.map(p=>wrap(p,W_));const h=lines.reduce((a,l)=>a+l.length*fs*1.5,0)+(lines.length-1)*fs*.7;if(h<=avail)break}
+ const bh=lines.reduce((a,l)=>a+l.length*fs*1.5,0)+(lines.length-1)*fs*.7-fs*.5; // 마지막 줄 아랫선을 판 아랫선(=작품 아랫선)에 맞춤
+ g.fillStyle='#1d1e24';let y=H_-bh-fs*.08;lines.forEach((ls,pi)=>{ls.forEach(l=>{g.fillText(l,0,y);y+=fs*1.5});y+=fs*.7})}
 /* ---- 작품 걸기(공통) ---- */
 function hangWork(w,i,P){const n=new THREE.Vector3(Math.sin(P.ry),0,Math.cos(P.ry)),t=new THREE.Vector3(Math.cos(P.ry),0,-Math.sin(P.ry)),ceil=P.ceil||4.72;
+ if(w.vin&&P.panel){imgDone++;const VW=P.vw,VH=P.vh;const cv=document.createElement('canvas');const draw=()=>roomTextCv(cv,P.panel,w.vin,VW,VH);draw();LBL.push([cv,draw]);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(VW,VH),new THREE.MeshBasicMaterial({map:tex(cv),transparent:true,depthWrite:false}));m.position.set(P.x+n.x*.012,P.y,P.z+n.z*.012);m.rotation.y=P.ry;S.add(m);
+  wallGlow(P.x+n.x*.03,P.y,P.z+n.z*.03,VW*1.3,VH*1.7,P.ry,'#fff1dc',.16);const can=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,.25,12),mDark);can.position.set(P.x+n.x*.42,ceil,P.z+n.z*.42);S.add(can);return}
  if(w.vin){imgDone++;const VW=P.vw||3.2,VH=P.vh||2.6;const vin=P.ink?Object.assign({},w.vin,{col:P.ink}):w.vin;const cv=document.createElement('canvas');const draw=()=>vinylCv(cv,vin,VW,VH,!!P.lob);draw();LBL.push([cv,draw]);
   const vt=tex(cv);const m=new THREE.Mesh(new THREE.PlaneGeometry(VW,VH),new THREE.MeshStandardMaterial({map:vt,transparent:true,alphaTest:.3,roughness:.45,metalness:.05,emissive:vin.col,emissiveMap:vt,emissiveIntensity:(vin.col==='#0e0e0e'||P.ink)?0:.55}));
   m.position.set(P.x+n.x*.012,P.top-VH/2,P.z+n.z*.012);m.rotation.y=P.ry;S.add(m);
@@ -808,7 +823,7 @@ RLIST.forEach(r=>{const list=WORKS.map((w,i)=>[w,i]).filter(([w])=>w.k===r.k&&w.
  const side=(L,b,o)=>Object.assign({x:xf+u*b,z:L?z1-.06:z0+.06,ry:L?Math.PI:0,ceil},o);
  if(r.k==='do'){list.forEach(([w,i])=>{if(w.vin)hangWork(w,i,side(true,2.6,{vw:3.6,vh:2.8,top:3.4,ink:'#1a1b20'}));else hangWork(w,i,{x:xb-u*.06,z:zc,ry:ryB,ww:3.8,y:1.72,ceil})});return}
  const back=list.filter(([w])=>w.vin||w.w==='MR'),sides=list.filter(([w])=>!(w.vin||w.w==='MR'));
- back.forEach(([w,i],b)=>{const P={x:xb-u*.06,z:zc+(back.length>1?(b-(back.length-1)/2)*3.6:0),ry:ryB,ceil};if(w.vin)Object.assign(P,{top:2.95,ink:'#1a1b20'});else Object.assign(P,{ww:3.8,y:1.72});hangWork(w,i,P)});
+ back.forEach(([w,i],b)=>{const P={x:xb-u*.06,z:zc+(back.length>1?(b-(back.length-1)/2)*3.6:0),ry:ryB,ceil};if(w.vin)Object.assign(P,{panel:SEC[r.k],vw:Math.min(r.RW-2.4,5.6),vh:3*1311/2020,y:2.0});else Object.assign(P,{ww:3.8,y:1.72});hangWork(w,i,P)});
  sides.forEach(([w,i],j)=>{if(r.o.grid){const half=Math.ceil(sides.length/2),sd=j<half?0:1,s2=sd?j-half:j,col=s2>>1,row=s2&1;hangWork(w,i,side(!sd,2.4+col*2.7,{y:row?3.05:1.45,ww:2.1,small:true,noLabel:!!row}))}
   else hangWork(w,i,side(j%2===0,2.7+(j>>1)*3.6,{y:2.0,ww:w.asp?2.7:3}))});
 });
