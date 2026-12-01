@@ -418,11 +418,11 @@ const fc=document.createElement('canvas');fc.width=fc.height=512;{const x=fc.get
  x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=2;x.strokeRect(0,0,512,512)}
 const ft=TL0.load('img/n_floor.jpg');ft.colorSpace=THREE.SRGBColorSpace;ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(3.5,23);ft.anisotropy=8;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(2*W,ZF-ZB),new THREE.MeshStandardMaterial({map:ft,roughness:.22,metalness:.12}));
-{const wt=TL0.load('img/n_wall.jpg');wt.colorSpace=THREE.SRGBColorSpace;wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(6,2);mWall.map=wt;mWall.color.set('#ffffff');mWall.needsUpdate=true;
+{const wt=TL0.load('img/n_street.jpg');wt.colorSpace=THREE.SRGBColorSpace;wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(2.5,1);mWall.map=wt;mWall.color.set('#ffffff');mWall.roughness=.7;mWall.needsUpdate=true;
  const sk=TL0.load('img/n_sky.jpg');sk.colorSpace=THREE.SRGBColorSpace;const sky=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshBasicMaterial({map:sk,fog:false}));sky.rotation.x=Math.PI/2;sky.position.set(0,14,4);S.add(sky);
  const st=TL0.load('img/n_street.jpg');st.colorSpace=THREE.SRGBColorSpace;const street=new THREE.Mesh(new THREE.PlaneGeometry(26,11.15),new THREE.MeshBasicMaterial({map:st,fog:false}));street.position.set(0,4.4,ZF+7);street.rotation.y=Math.PI;S.add(street)}
 floor.rotation.x=-Math.PI/2;floor.position.z=(ZF+ZB)/2;floor.receiveShadow=true;S.add(floor);
-const ceil=new THREE.Mesh(new THREE.PlaneGeometry(2*W,-2-ZB),mWall);ceil.rotation.x=Math.PI/2;ceil.position.set(0,H,(-2+ZB)/2);S.add(ceil);
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(2*W,-2-ZB),mDark);ceil.rotation.x=Math.PI/2;ceil.position.set(0,H,(-2+ZB)/2);S.add(ceil);
 for(const z of [8,4.5,1,-1.8]){const bm=new THREE.Mesh(new THREE.BoxGeometry(2*W,.35,.25),mDark);bm.position.set(0,H-.1,z);S.add(bm)}
 for(const x of [-W+.1,0,W-.1]){const bm=new THREE.Mesh(new THREE.BoxGeometry(.25,.35,12),mDark);bm.position.set(x,H-.1,4);S.add(bm)}
 const mGlow=new THREE.MeshBasicMaterial({color:'#ffffff'});
@@ -635,8 +635,8 @@ const doorIt={pos:new THREE.Vector3(0,0,ZB+1.6),r:1.3,txt:'문 열기 — 페어
 
 
 /* Higgsfield-generated 3D props (tripo 3D → optimized GLB) */
-async function getGLB(name){const r=await fetch(name+'.b64.txt');if(!r.ok)throw 0;const bin=atob((await r.text()).trim());const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
- return await new Promise((ok,no)=>new GLTFLoader().parse(u.buffer,'',g=>ok(g.scene),no))}
+async function getGLB(name){const r=await fetch(name+'.glb');if(!r.ok)throw 0;const buf=await r.arrayBuffer();
+ return await new Promise((ok,no)=>new GLTFLoader().parse(buf,'',g=>ok(g.scene),no))}
 function fitProp(o,h){const b=new THREE.Box3().setFromObject(o);const sz=b.getSize(new THREE.Vector3());const k=h/sz.y;o.scale.setScalar(k);const b2=new THREE.Box3().setFromObject(o);const c=b2.getCenter(new THREE.Vector3());o.position.x-=c.x;o.position.z-=c.z;o.position.y-=b2.min.y;
  o.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=false;const mt=m.material;if(mt){mt.envMapIntensity=.8;if(mt.map)mt.map.colorSpace=THREE.SRGBColorSpace}}});const w=new THREE.Group();w.add(o);return w}
 function fitLen(o,l){const b=new THREE.Box3().setFromObject(o);const sz=b.getSize(new THREE.Vector3());const k=l/Math.max(sz.x,sz.z);const h=sz.y*k;return fitProp(o,h)}
@@ -669,16 +669,16 @@ const player=new THREE.Group();player.position.set(0,28,5);player.rotation.y=Mat
 let mixer=null,walk=null;const fallback=new THREE.Mesh(new THREE.CapsuleGeometry(.28,1.1,6,12),new THREE.MeshStandardMaterial({color:'#0d0d0d',roughness:.4}));
 fallback.position.y=.85;fallback.castShadow=true;
 let charReady=false;let entered=false;function done(){if(!(charReady&&imgDone===WORKS.length)||entered)return;entered=true;$('lt').textContent='100%';$('bar').firstChild.style.width='100%';setTimeout(()=>{$('load').classList.add('gone');intro=0},350)}
-async function getChar(onp,url='char.b64.txt'){const r=await fetch(url);if(!r.ok)throw 0;const total=+r.headers.get('content-length')||4269400;const rd=r.body.getReader();const parts=[];let got=0;
+async function getChar(onp,url='char.fbx'){const r=await fetch(url);if(!r.ok)throw 0;const total=+r.headers.get('content-length')||3189727;const rd=r.body.getReader();const parts=[];let got=0;
  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp({loaded:got,total})}
- const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer());const bin=atob(txt.trim());const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer}
+ return await new Blob(parts).arrayBuffer()}
 function onChar(f){f.scale.setScalar(.012);f.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;
   for(const m of [].concat(o.material)){pMats.push(m);if(m.map)m.map.colorSpace=THREE.SRGBColorSpace;m.transparent=false;m.alphaTest=0;if('shininess'in m)m.shininess=12}}});
  player.add(f);mixer=new THREE.AnimationMixer(f);const clip=f.animations[0];
  if(clip){for(const tr of clip.tracks){if(/Hips\.position$/.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2]}}}
   walk=mixer.clipAction(clip);walk.play();walk.setEffectiveWeight(0)}
  const strip=c=>{for(const tr of c.tracks){if(/Hips\.position$/.test(tr.name)){const v=tr.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2]}}}return c};
- Promise.all(['a_idle','a_run','a_land','a_skate'].map(n=>getChar(()=>{},n+'.b64.txt').then(b=>new FBXLoader().parse(b,'').animations[0]).catch(()=>null))).then(([ci,cr,cl,cs])=>{
+ Promise.all(['a_idle','a_run','a_land','a_skate'].map(n=>getChar(()=>{},n+'.fbx').then(b=>new FBXLoader().parse(b,'').animations[0]).catch(()=>null))).then(([ci,cr,cl,cs])=>{
   if(cs){skA=mixer.clipAction(strip(cs));skA.play();skA.setEffectiveWeight(0)}
   if(cl){const hp=cl.tracks.find(t=>/Hips\.position$/.test(t.name));if(hp){const v=hp.values;for(let i=0;i<v.length;i+=3){v[i]=v[0];v[i+2]=v[2]}for(let i=0;i<v.length/3;i++){if(v[i*3+1]<v[1]*.32){TC=hp.times[i];break}}}
    landA=mixer.clipAction(cl);landA.setLoop(THREE.LoopOnce);landA.clampWhenFinished=true;landA.play();landA.paused=true;landA.setEffectiveWeight(1);LANDDUR=cl.duration}
