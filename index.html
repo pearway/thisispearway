@@ -595,6 +595,35 @@ const inter=[];const clickables=[];const thumbs=[];
   const t0=performance.now();(function a(){const k=Math.min(1,(performance.now()-t0)/750),e=1-Math.pow(1-k,3);Lh.rotation.y=-e*1.55;Rh.rotation.y=e*1.55;if(k<1)requestAnimationFrame(a);else{const j=inter.indexOf(it);if(j>=0)inter.splice(j,1);}})();}
  const it={pos:new THREE.Vector3(0,0,DZ+1.5),r:2.3,txt:'문 열기',act:openDoor};inter.push(it);
 })();
+/* ---- 거리 요소: 인도·가로등·전봇대+전깃줄·횡단보도·이정표 ---- */
+(function streetKit(){
+ const rr=(a,b)=>a+Math.random()*(b-a);
+ const concrete=new THREE.MeshStandardMaterial({color:'#3a3d44',roughness:.95});
+ const poleM=new THREE.MeshStandardMaterial({color:'#2a2c33',roughness:.7,metalness:.4});
+ const wireM=new THREE.MeshStandardMaterial({color:'#0e0f13',roughness:.9});
+ const EZ0=-3,EZ1=ZB+2; // 전시 구역만 (로비 제외)
+ const LEN=EZ0-EZ1;
+ [1,-1].forEach(s=>{const sw=new THREE.Mesh(new THREE.BoxGeometry(1.4,.12,LEN),concrete);sw.position.set(s*(W-.7),.06,(EZ0+EZ1)/2);S.add(sw);
+  const curb=new THREE.Mesh(new THREE.BoxGeometry(.13,.24,LEN),new THREE.MeshStandardMaterial({color:'#51545b',roughness:.9}));curb.position.set(s*(W-1.4),.12,(EZ0+EZ1)/2);S.add(curb);});
+ function lamp(x,z,s){const g=new THREE.Group();g.position.set(x,0,z);
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,4.4,10),poleM)).position.y=2.2;
+  const head=new THREE.Mesh(new THREE.BoxGeometry(.5,.18,.32),new THREE.MeshStandardMaterial({color:'#17181d',roughness:.5,metalness:.5}));head.position.set(-s*.85,4.2,0);g.add(head);
+  const bulb=new THREE.Mesh(new THREE.PlaneGeometry(.42,.26),new THREE.MeshBasicMaterial({color:'#ffd98a'}));bulb.rotation.x=Math.PI/2;bulb.position.set(-s*.85,4.08,0);g.add(bulb);
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.95,8),poleM);arm.rotation.z=Math.PI/2;arm.position.set(-s*.45,4.35,0);g.add(arm);
+  const pl=new THREE.PointLight(0xffce7a,1.0,7.5,2);pl.position.set(-s*.85,3.85,0);g.add(pl);S.add(g);}
+ for(let z=-8;z>EZ1;z-=16){lamp(W-.55,z,1);lamp(-W+.55,z+8,-1);}
+ const poles=[];
+ for(let z=-6;z>EZ1;z-=18){const p=new THREE.Mesh(new THREE.CylinderGeometry(.1,.14,8.5,10),poleM);p.position.set(W-.3,4.25,z);S.add(p);
+  const cr=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,1.7),poleM);cr.position.set(W-.3,7.4,z);S.add(cr);poles.push(z);}
+ function wire(x1,y1,z1,x2,y2,z2,sag){const seg=10,pts=[];for(let i=0;i<=seg;i++){const t=i/seg;pts.push(new THREE.Vector3(x1+(x2-x1)*t,y1+(y2-y1)*t-Math.sin(t*Math.PI)*sag,z1+(z2-z1)*t));}
+  S.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.022,5,false),wireM));}
+ for(let i=0;i<poles.length-1;i++){wire(W-.3,7.3,poles[i],W-.3,7.3,poles[i+1],.7);wire(W-.3,7,poles[i],-W+.4,6.3,poles[i]+rr(-3,3),1.2);}
+ {const cwM=new THREE.MeshBasicMaterial({color:'#e6e4da'});for(let i=0;i<6;i++){const st=new THREE.Mesh(new THREE.PlaneGeometry(.7,3.6),cwM);st.rotation.x=-Math.PI/2;st.position.set(-3+i*1.12,.025,-15);S.add(st);}}
+ function signTex(rows){const c=document.createElement('canvas');c.width=380;c.height=rows.length*72+16;const g=c.getContext('2d');g.fillStyle='#0b3b2a';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(6,6,c.width-12,c.height-12);g.fillStyle='#fff';g.font='bold 33px "PT-PearSansR","Noto Sans KR"';g.textBaseline='middle';rows.forEach((r,i)=>{const y=46+i*72;g.textAlign='left';g.fillText(r.t,24,y);g.textAlign='right';g.fillText(r.a,c.width-24,y);});const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+ {const post=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,3.8,8),poleM);post.position.set(W-1.7,1.9,-4);S.add(post);
+  const t=signTex([{t:'치킨파머스 · 우선담',a:'→'},{t:'다락 · 플로르몽드',a:'↑'},{t:'페어타입파운더리',a:'↑'}]);
+  const sgn=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.3*(232/380)),new THREE.MeshStandardMaterial({map:t,roughness:.6,side:THREE.DoubleSide}));sgn.position.set(W-1.7,3.2,-4);sgn.rotation.y=-Math.PI/5;S.add(sgn);}
+})();
 const TL=TL0;let imgDone=0,charP=0;
 const prog=()=>{const p=Math.round((imgDone/WORKS.length)*40+charP*.6);$('bar').firstChild.style.width=Math.min(99,p)+'%';$('lt').textContent=Math.min(99,p)+'%';if(imgDone===WORKS.length&&charReady)done()};
 let li=0,ri=0;
@@ -840,10 +869,10 @@ $('gbform').addEventListener('submit',async e=>{e.preventDefault();const msg=$('
  catch(err){$('gbmsg').textContent=(typeof err==='string'&&err)||'잠시 후 다시 시도해 주세요'}});$('panel').onclick=e=>{if(e.target.id==='panel')closePanel()};
 let doorT=0,doorDir=0;
 const PT='https://peartype.kr';
-function enterDoor(){qMark('door');busy=true;doorDir=3;target=null;pending=null;$('gate').classList.remove('fb');$('gate').classList.add('on');
- setTimeout(()=>{let left=false;try{window.top.location.href=PT;left=true}catch(e){}
-  if(!left){const a=document.createElement('a');a.href=PT;document.body.append(a);a.click();a.remove()}
-  setTimeout(()=>{if(document.visibilityState==='visible')$('gate').classList.add('fb')},2500)},450)}
+function enterDoor(){qMark('door');busy=true;doorDir=3;target=null;pending=null;
+ const ld=$('load');if(ld){ld.classList.remove('gone');const bi=ld.querySelector('#bar i'),lt=$('lt');if(bi)bi.style.width='0%';if(lt)lt.textContent='0%';let p=0;const iv=setInterval(()=>{p=Math.min(100,p+8+Math.random()*20);if(bi)bi.style.width=p+'%';if(lt)lt.textContent=Math.round(p)+'%';if(p>=100)clearInterval(iv);},110);}
+ setTimeout(()=>{try{window.top.location.href=PT}catch(e){location.href=PT}
+  setTimeout(()=>{try{if(document.visibilityState==='visible')location.href=PT}catch(e){}},1800);},1250)}
 $('back').onclick=()=>{$('gate').classList.remove('on','fb');doorDir=-1;target=null;pending=null;player.position.set(0,0,ZB+3);yaw=baseYaw=0;setTimeout(()=>busy=false,400)};
 $('openIdx').onclick=()=>{$('ig').innerHTML=['ab','cf','dl','fm','wo','pt'].map(k=>`<div><h3>${PROJ[k].c}</h3></div><div class="grid">`+WORKS.map((w,i)=>w.k===k?`<figure data-i="${i}"><img src="${SRC(w)}" alt="${w.c}" loading="lazy"><figcaption>${w.c}</figcaption></figure>`:'').join('')+'</div>').join('');$('idx').classList.add('on')};
 $('ig').onclick=e=>{const f=e.target.closest('figure');if(f){$('idx').classList.remove('on');openPanel(+f.dataset.i)}};
