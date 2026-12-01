@@ -418,14 +418,47 @@ const fc=document.createElement('canvas');fc.width=fc.height=512;{const x=fc.get
  x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=2;x.strokeRect(0,0,512,512)}
 const ft=TL0.load('img/n_floor.jpg');ft.colorSpace=THREE.SRGBColorSpace;ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(3.5,23);ft.anisotropy=8;
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(2*W,ZF-ZB),new THREE.MeshStandardMaterial({map:ft,roughness:.22,metalness:.12}));
-{const wt=TL0.load('img/n_street.jpg');wt.colorSpace=THREE.SRGBColorSpace;wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(2.5,1);mWall.map=wt;mWall.color.set('#ffffff');mWall.roughness=.7;mWall.needsUpdate=true;
+{const wt=TL0.load('img/n_wall.jpg');wt.colorSpace=THREE.SRGBColorSpace;wt.wrapS=wt.wrapT=THREE.RepeatWrapping;wt.repeat.set(6,2);mWall.map=wt;mWall.color.set('#ffffff');mWall.needsUpdate=true;
  const sk=TL0.load('img/n_sky.jpg');sk.colorSpace=THREE.SRGBColorSpace;const sky=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshBasicMaterial({map:sk,fog:false}));sky.rotation.x=Math.PI/2;sky.position.set(0,14,4);S.add(sky);
  const st=TL0.load('img/n_street.jpg');st.colorSpace=THREE.SRGBColorSpace;const street=new THREE.Mesh(new THREE.PlaneGeometry(26,11.15),new THREE.MeshBasicMaterial({map:st,fog:false}));street.position.set(0,4.4,ZF+7);street.rotation.y=Math.PI;S.add(street)}
 floor.rotation.x=-Math.PI/2;floor.position.z=(ZF+ZB)/2;floor.receiveShadow=true;S.add(floor);
-const ceil=new THREE.Mesh(new THREE.PlaneGeometry(2*W,-2-ZB),mDark);ceil.rotation.x=Math.PI/2;ceil.position.set(0,H,(-2+ZB)/2);S.add(ceil);
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(2*W,-2-ZB),mWall);ceil.rotation.x=Math.PI/2;ceil.position.set(0,H,(-2+ZB)/2);S.add(ceil);
 for(const z of [8,4.5,1,-1.8]){const bm=new THREE.Mesh(new THREE.BoxGeometry(2*W,.35,.25),mDark);bm.position.set(0,H-.1,z);S.add(bm)}
 for(const x of [-W+.1,0,W-.1]){const bm=new THREE.Mesh(new THREE.BoxGeometry(.25,.35,12),mDark);bm.position.set(x,H-.1,4);S.add(bm)}
 const mGlow=new THREE.MeshBasicMaterial({color:'#ffffff'});
+/* ---- 골목 벽 분위기: 배관·실외기·케이블·낙서 (가독성 유지 · 위쪽+가는 파이프 위주 · 로비/방명록 구역 제외) ---- */
+(function alleyDress(){
+ const pipeMat=new THREE.MeshStandardMaterial({color:'#23252e',roughness:.5,metalness:.55});
+ const acBody=new THREE.MeshStandardMaterial({color:'#cdcabf',roughness:.6,metalness:.1});
+ function acTex(){const c=document.createElement('canvas');c.width=256;c.height=176;const g=c.getContext('2d');
+  g.fillStyle='#d7d3c8';g.fillRect(0,0,256,176);g.fillStyle='#bdb9ad';g.fillRect(0,0,256,22);
+  g.strokeStyle='#8d8a80';g.lineWidth=3;for(let i=30;i<250;i+=15){g.beginPath();g.moveTo(i,30);g.lineTo(i,166);g.stroke();}
+  g.fillStyle='#34343a';g.beginPath();g.arc(128,102,58,0,7);g.fill();g.strokeStyle='#5a5a62';g.lineWidth=6;
+  for(let a=0;a<5;a++){g.beginPath();g.moveTo(128,102);g.lineTo(128+Math.cos(a*1.3)*54,102+Math.sin(a*1.3)*54);g.stroke();}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
+ const acFace=new THREE.MeshStandardMaterial({map:acTex(),roughness:.6});
+ function ac(x,y,z,s){const g=new THREE.Group();
+  const b=new THREE.Mesh(new THREE.BoxGeometry(.92,.6,.32),acBody);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(.9,.58),acFace);f.position.z=.17;
+  g.add(b,f);g.position.set(x,y,z);g.rotation.y=s>0?-Math.PI/2:Math.PI/2;S.add(g);}
+ function hpipe(x,y,z0,z1){const L=Math.abs(z1-z0);const m=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,L,9),pipeMat);m.rotation.x=Math.PI/2;m.position.set(x,y,(z0+z1)/2);S.add(m);}
+ function vpipe(x,z,y0,y1){const m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,y1-y0,9),pipeMat);m.position.set(x,(y0+y1)/2,z);S.add(m);}
+ function graf(txt,col,s,z,w,y){const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');
+  g.font='bold 150px "Archivo Black","Noto Sans KR",sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.translate(256,138);g.rotate(-.07);g.lineWidth=18;g.strokeStyle='rgba(8,8,14,.92)';g.strokeText(txt,0,0);
+  g.shadowColor=col;g.shadowBlur=26;g.fillStyle=col;g.fillText(txt,0,0);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.5),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
+  m.position.set(s*(W-.1),y||1.1,z);m.rotation.y=s>0?-Math.PI/2:Math.PI/2;S.add(m);}
+ [1,-1].forEach(s=>{const wx=s*(W-.12);
+  hpipe(wx-s*.03,4.6,-2,-76); hpipe(wx-s*.09,4.25,-6,-52);
+  for(let z=-5;z>-74;z-=8.5) ac(s*(W-.2),3.78,z+(s>0?2:0),s);
+  for(let z=-12;z>-74;z-=22) vpipe(s*(W-.08),z,.3,5);
+ });
+ graf('PEAR','#ff2bd6',1,-7,2.2,1.15);
+ graf('덕','#00d84a',-1,-34,1.8,1.25);
+ graf('페어','#3d7bff',1,-58,2,1.1);
+})();
 [[-3.4,'#ff2bd6'],[3.4,'#3d7bff']].forEach(([x,c])=>{const s=new THREE.Mesh(new THREE.BoxGeometry(.06,.04,-3-ZB),new THREE.MeshBasicMaterial({color:c}));s.position.set(x,H-.03,(-2+ZB)/2);S.add(s)});
 [[-W+.03,'#ff2bd6'],[W-.03,'#3d7bff']].forEach(([x,c])=>{const s=new THREE.Mesh(new THREE.BoxGeometry(.03,.04,ZF-ZB),new THREE.MeshBasicMaterial({color:c}));s.position.set(x,.06,(ZF+ZB)/2);S.add(s)});
 wall(-W-.4,-W,ZB,ZF);wall(W,W+.4,ZB,ZF);
