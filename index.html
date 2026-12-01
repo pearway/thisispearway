@@ -422,7 +422,13 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(2*W,ZF-ZB),new THREE.MeshStan
  const sk=TL0.load('img/n_sky.jpg');sk.colorSpace=THREE.SRGBColorSpace;const sky=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshBasicMaterial({map:sk,fog:false}));sky.rotation.x=Math.PI/2;sky.position.set(0,14,4);S.add(sky);
  const st=TL0.load('img/n_street.jpg');st.colorSpace=THREE.SRGBColorSpace;const street=new THREE.Mesh(new THREE.PlaneGeometry(26,11.15),new THREE.MeshBasicMaterial({map:st,fog:false}));street.position.set(0,4.4,ZF+7);street.rotation.y=Math.PI;S.add(street)}
 floor.rotation.x=-Math.PI/2;floor.position.z=(ZF+ZB)/2;floor.receiveShadow=true;S.add(floor);
-const ceil=new THREE.Mesh(new THREE.PlaneGeometry(2*W,-2-ZB),mWall);ceil.rotation.x=Math.PI/2;ceil.position.set(0,H,(-2+ZB)/2);S.add(ceil);
+// ---- 야외 골목: 콘크리트 천장 대신 밤하늘 + 양옆 건물 외벽(담벼락·집) ----
+{const SKYY=9.5;
+ const sk=TL0.load('img/n_sky.jpg');sk.colorSpace=THREE.SRGBColorSpace;sk.wrapS=sk.wrapT=THREE.RepeatWrapping;sk.repeat.set(2,5);
+ const skyM=new THREE.Mesh(new THREE.PlaneGeometry(2*W+8,ZF-ZB+8),new THREE.MeshBasicMaterial({map:sk,fog:false}));skyM.rotation.x=Math.PI/2;skyM.position.set(0,SKYY,(ZF+ZB)/2);S.add(skyM);
+ const ft=TL0.load('img/n_street.jpg');ft.colorSpace=THREE.SRGBColorSpace;ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(9,1);
+ const facMat=new THREE.MeshStandardMaterial({map:ft,roughness:.78,emissive:'#1a0f26',emissiveMap:ft,emissiveIntensity:.6,fog:true});
+ [1,-1].forEach(s=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(ZF-ZB,SKYY-4.7),facMat);f.position.set(s*W-s*.01,(SKYY+4.7)/2,(ZF+ZB)/2);f.rotation.y=s>0?-Math.PI/2:Math.PI/2;S.add(f);});}
 for(const z of [8,4.5,1,-1.8]){const bm=new THREE.Mesh(new THREE.BoxGeometry(2*W,.35,.25),mDark);bm.position.set(0,H-.1,z);S.add(bm)}
 for(const x of [-W+.1,0,W-.1]){const bm=new THREE.Mesh(new THREE.BoxGeometry(.25,.35,12),mDark);bm.position.set(x,H-.1,4);S.add(bm)}
 const mGlow=new THREE.MeshBasicMaterial({color:'#ffffff'});
