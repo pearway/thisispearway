@@ -233,7 +233,7 @@ body.cine .hud,body.cine #joy{opacity:0!important;pointer-events:none!important}
 .abtn.alt{background:#fff}
 #coupon{display:none;border:3px dashed var(--mag);padding:16px 22px;background:#111}
 #coupon code{display:block;font:28px "IBM Plex Mono";color:#fff;letter-spacing:.06em;margin:6px 0}
-#coupon small{color:#aaa}
+#coupon small{display:block;color:#aaa;line-height:1.55;max-width:40ch;margin:2px auto 0}#coupon .cpb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}#coupon .cpb .abtn{font-size:15px;padding:11px 16px;min-height:44px;text-decoration:none;display:inline-grid;place-items:center}#coupon .err{color:#ff8fd8}
 #axit{background:none;border:1px solid #ff2bd6;color:#ff2bd6;padding:8px 10px;cursor:pointer;min-height:40px}
 .blink{animation:blink 1s steps(2) infinite}
 .att{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(720px,100%)}
@@ -687,6 +687,16 @@ function buildRoom(r){const S_=SEC[r.k],{xf,xb,u,zc,x0,x1,z0,z1,RW,RD}=r,xm=(x0+
  const wmB=mWall.clone();if(mWall.map){wmB.map=mWall.map.clone();wmB.map.repeat.set(RW/7,1.1)}wmB.color=new THREE.Color(r.o.wall);
  wall(x0,x1,z0-.3,z0,0,RH,wm);wall(x0,x1,z1,z1+.3,0,RH,wm); // 양옆
  wall(Math.min(xb,xb+u*.3),Math.max(xb,xb+u*.3),z0-.3,z1+.3,0,RH,wmB); // 안쪽 벽
+ {// 바깥 마감: 골목·뒷골목에서 보이는 면은 낡은 건물 벽 + 불 켜진 창
+  const ex=mWall.clone();if(mWall.map){ex.map=mWall.map.clone();ex.map.repeat.set(RD/6,1)}ex.color=new THREE.Color('#8f8a82');
+  const exB=mWall.clone();if(mWall.map){exB.map=mWall.map.clone();exB.map.repeat.set(RW/6,1)}exB.color=new THREE.Color('#8f8a82');
+  const fr=new THREE.MeshStandardMaterial({color:'#1b1c21',roughness:.6,metalness:.4}),gl=new THREE.MeshBasicMaterial({color:'#ffcf8f',toneMapped:false});
+  const win=(x,y,z,ry)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;S.add(g);
+   const f=new THREE.Mesh(new THREE.BoxGeometry(1.2,.9,.06),fr);g.add(f);const p_=new THREE.Mesh(new THREE.PlaneGeometry(1.04,.74),gl);p_.position.z=.035;g.add(p_);
+   for(let k=-2;k<=2;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.025,.86,.04),fr);b.position.set(k*.22,0,.07);g.add(b)}};
+  [[z0-.305,Math.PI],[z1+.305,0]].forEach(([z,ry])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(RD,RH),ex);m.rotation.y=ry;m.position.set(xm,RH/2,z);S.add(m);
+   const zo=ry?-.01:.01;for(let b=3;b<RD-1.5;b+=4.5)win(xf+u*b,2.7,z+zo,ry)});
+  const mb=new THREE.Mesh(new THREE.PlaneGeometry(RW,RH),exB);mb.rotation.y=u>0?Math.PI/2:-Math.PI/2;mb.position.set(xb+u*.305,RH/2,zc);S.add(mb)}
  const ft2=RFLOOR.clone();ft2.repeat.set(RD/3,RW/3);ft2.needsUpdate=true;
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(RD,RW),new THREE.MeshStandardMaterial({map:ft2,roughness:.32,metalness:.08}));fl.rotation.x=-Math.PI/2;fl.position.set(xm,.003,zc);fl.receiveShadow=true;S.add(fl);clickables.push(fl);
  const ce=new THREE.Mesh(new THREE.BoxGeometry(RD+.6,.3,RW+.6),new THREE.MeshStandardMaterial({color:'#17171b',roughness:.9}));ce.position.set(xm,RH+.15,zc);S.add(ce);
@@ -1373,7 +1383,7 @@ function aDrop(){if(!AR.run||!ST.cur)return;const c=ST.cur,top=ST.blocks[ST.bloc
  const off=c.x-top.x;let nb;
  if(Math.abs(off)<5){ST.combo++;nb={x:top.x,w:top.w,y:c.y,ch:c.ch,col:c.col,font:c.font};if(ST.combo>=3){const g=Math.min(ST.base-nb.w,14);nb.x-=g/2;nb.w+=g}sfx.perfect(ST.combo);fx(ST.combo>1?`PERFECT ×${ST.combo}`:'PERFECT');ST.flash=1}
  else{ST.combo=0;nb={x:l,w:ov,y:c.y,ch:c.ch,col:c.col,font:c.font};const cutX=off>0?r:c.x,cutW=c.w-ov;ST.falls.push({x:cutX,w:cutW,y:c.y,vy:0,rot:0,col:c.col,ch:'',font:c.font});sfx.drop(ST.floor)}
- ST.blocks.push(nb);ST.floor++;if(ST.floor===GOAL){fx('30F · 쿠폰 획득!');setTimeout(()=>qMark('arc'),300)}aHud();newCur()}
+ ST.blocks.push(nb);ST.floor++;aHud();newCur();if(ST.floor===GOAL){fx(GOAL+'F · CLEAR!');AR.run=false;sfx.perfect(5);setTimeout(aWin,650)}}
 cv2.addEventListener('pointerdown',e=>{e.preventDefault();aDrop()});
 addEventListener('keydown',e=>{if(AR.on&&AR.run&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();aDrop()}});
 function blk(b,yPix,alpha=1){const x=b.x,w=b.w,h=ST.bh;cx.globalAlpha=alpha;cx.shadowColor=b.col;cx.shadowBlur=18;cx.fillStyle=b.col;cx.fillRect(x,yPix,w,h-3);cx.shadowBlur=0;
@@ -1389,12 +1399,26 @@ function drawStk(){const d=ST.dpr;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,
  cx.font='600 12px "IBM Plex Mono"';cx.fillStyle='rgba(255,255,255,.5)';cx.textAlign='left';for(let i=5;i<=ST.blocks.length+8;i+=5){const y=Y(i-1);if(y>0&&y<ST.H){cx.fillRect(8,y,14,1);cx.fillText(i+'F',26,y+4)}}}
 function aEnd(){AR.run=false;sfx.over();const st=ST.floor;const nb=st>AR.best;if(nb){AR.best=st;try{localStorage.setItem('pt_stack',st)}catch(e){}}
  {const bd=aBoard();bd.push(st);bd.sort((x,y)=>y-x);try{localStorage.setItem('pt_stack_board',JSON.stringify(bd.slice(0,5)))}catch(e){}}
- const win=st>=GOAL;const code=win?'PEAR-'+(Date.now().toString(36).slice(-4)+Math.random().toString(36).slice(2,6)).toUpperCase():'';
+ const win=st>=GOAL;
  setTimeout(()=>{aScreen(`<div class="mono">${win?'CLEAR':'GAME OVER'}${nb?' · NEW BEST':''}</div><div class="big">${st}F</div>
- ${win?`<button class="abtn" id="aget">🎟 쿠폰 받기</button><div id="coupon"><div class="mono" style="color:#ffd400">PEARTYPE 폰트 할인 쿠폰</div><code id="acode"></code><small>peartype.kr 구매 요청서 요청사항에 이 코드를 적어주세요 · 1인 1회</small></div>`:`<p>${GOAL}층을 쌓으면 폰트 할인 쿠폰을 받아요. ${GOAL-st}층 남았어요!</p>`}
+ ${win?cpHTML():`<p>${GOAL}층을 쌓으면 폰트 할인 쿠폰을 받아요. ${GOAL-st}층 남았어요!</p>`}
  <button class="abtn alt" id="aagain">다시 하기 (SPACE)</button>`);
- if(win){$('aget').onclick=()=>{$('acode').textContent=code;$('coupon').style.display='block';$('aget').textContent='코드 복사';$('aget').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(code).then(()=>$('aget').textContent='복사됨',()=>$('aget').textContent='코드를 길게 눌러 복사')}}}
+ if(win){cpWire();const sv=cpSaved();if(sv&&sv.code&&Q.arc)cpShow(sv)}
  $('aagain').onclick=aCount;$('aagain').focus()},900)}
+// 쿠폰: 페어타입 쿠폰 서버(coupon-issue)에서 실제 코드 발급 → 구매 시 쿠폰 칸에 입력
+function cpSaved(){try{return JSON.parse(localStorage.getItem('pw_coupon')||'null')}catch(e){return null}}
+function cpHTML(){return`<button class="abtn" id="aget">🎟 쿠폰 받기</button><div id="coupon"><div class="mono" style="color:#ffd400">PEARTYPE 폰트 할인 쿠폰 · 500원</div><code id="acode"></code><small id="amsg"></small>
+ <div class="cpb"><button class="abtn alt" id="acopy">코드 복사</button><a class="abtn alt" id="ause" href="https://peartype.kr/?buy=use" target="_blank" rel="noopener">페어타입에서 쓰기</a></div></div>`}
+function cpShow(c,note){$('coupon').style.display='block';$('aget').style.display='none';$('acopy').parentNode.style.display='';$('acode').textContent=c.code;
+ const d=c.expires_at?new Date(c.expires_at):null,ds=d?`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}까지`:'발급일부터 30일';
+ $('amsg').innerHTML=(note?`<span class="err">${note}</span><br>`:'')+`peartype.kr 사용 라이선스(폰트당 9,900원)를 결제할 때 쿠폰 칸에 입력하면 500원 할인돼요 · ${ds}`;
+ $('acopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(c.code).then(()=>$('acopy').textContent='복사됨',()=>$('acopy').textContent='코드를 길게 눌러 복사')}}
+function cpWire(){const b=$('aget');if(!b)return;b.onclick=()=>{b.disabled=true;b.textContent='발급 중…';
+ fetch(PWAPI+'/coupon-issue',{method:'POST',headers:PWH,body:JSON.stringify({device:pwVid(),stage:Math.max(ST.floor,GOAL)})}).then(r=>r.json().then(d=>({ok:r.ok,st:r.status,d})))
+  .then(({ok,st,d})=>{if(ok&&d.code){try{localStorage.setItem('pw_coupon',JSON.stringify(d))}catch(e){}cpShow(d);qMark('arc')}else{const sv=cpSaved();if(sv&&sv.code)cpShow(sv,d.err||'');else{b.disabled=false;b.textContent='다시 시도';if(st===429)b.style.display='none';$('coupon').style.display='block';$('acode').textContent='';$('amsg').innerHTML=`<span class="err">${d.err||'발급하지 못했어요.'}</span>`;$('acopy').parentNode.style.display='none'}}})
+  .catch(()=>{b.disabled=false;b.textContent='다시 시도';$('coupon').style.display='block';$('acode').textContent='';$('amsg').innerHTML='<span class="err">네트워크 문제로 발급하지 못했어요. 잠시 후 다시 눌러주세요.</span>';$('acopy').parentNode.style.display='none'})}}
+function aWin(){aScreen(`<div class="mono">CLEAR · ${GOAL}F 달성</div><div class="big">${GOAL}F</div>${cpHTML()}<button class="abtn alt" id="acont">계속 쌓기</button>`);cpWire();
+ $('acont').onclick=()=>{$('ascr').style.display='none';AR.run=true;AR.last=performance.now()};$('aget').focus()}
 function aClose(){AR.run=false;AR.on=false;$('arc').classList.remove('on');busy=false}
 $('axit').onclick=aClose;$('amute').onclick=()=>{AR.snd=!AR.snd;$('amute').textContent=AR.snd?'SND ON':'SND OFF'};
 function aTick(){const now=performance.now(),dt=Math.min(.05,(now-(AR.last||now))/1000);AR.last=now;
