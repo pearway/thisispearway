@@ -403,7 +403,7 @@ let PR=Math.min(devicePixelRatio,1.5);R.setPixelRatio(PR);R.shadowMap.enabled=tr
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
 const S=new THREE.Scene();S.background=new THREE.Color('#05060f');S.fog=new THREE.Fog('#070816',18,58);
 const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.14;
-const cam=new THREE.PerspectiveCamera(55,1,.05,120);cam.position.set(0,4,22);
+const cam=new THREE.PerspectiveCamera(66,1,.05,140);cam.position.set(0,4,22);
 S.add(new THREE.HemisphereLight('#6a7cff','#2a0c30',1.15));
 const sun=new THREE.DirectionalLight('#b9c3ff',.9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:20});sun.shadow.bias=-.0005;S.add(sun,sun.target);
@@ -1100,7 +1100,7 @@ function introStep(dt){intro+=dt;const t=intro,P0=player.position;
  cam.fov=72-17*e;cam.updateProjectionMatrix();
  if(it>=0&&it<.5){const sh=.2*(1-it/.5);cam.position.x+=(Math.random()-.5)*sh;cam.position.y+=(Math.random()-.5)*sh}
  sun.position.set(P0.x+3,P0.y+9,P0.z+4);sun.target.position.copy(P0);
- if(lt>END){intro=-1;started=true;document.body.classList.remove('cine');P0.y=0;player.scale.set(1,1,1);ring.material.opacity=ring2.material.opacity=0;cam.fov=55;cam.updateProjectionMatrix();
+ if(lt>END){intro=-1;started=true;document.body.classList.remove('cine');P0.y=0;player.scale.set(1,1,1);ring.material.opacity=ring2.material.opacity=0;cam.fov=66;cam.updateProjectionMatrix();
   if(landA){landA.stop();landA.setEffectiveWeight(0)}if(idleA)idleA.setEffectiveWeight(1);setTimeout(()=>{const [z1,z2]=zoneName(player.position).split('|');banner(z1,z2)},300)}}
 
 /* loop */
@@ -1136,10 +1136,10 @@ R.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.05);const t=clk.elapse
  if(FLEX.halo){const b=.85+Math.sin(t*1.3)*.15+(Math.sin(t*23)>.97?-.25:0);FLEX.halo.material.opacity=.22*b;FLEX.face.opacity=.88+.12*b}
  for(const [sp,y0] of markers){sp.position.y=y0+Math.sin(t*2.2+y0)*.1}
  // camera
- const dist=4.2;const head=look.set(player.position.x,1.45,player.position.z);
+ const dist=5.7;const head=look.set(player.position.x,1.6,player.position.z);
  v3.set(head.x+Math.sin(yaw)*Math.cos(pitch)*dist,head.y+Math.sin(pitch)*dist,head.z+Math.cos(yaw)*Math.cos(pitch)*dist);
  const dir=v3.clone().sub(head);const L=dir.length();dir.normalize();ray.set(head,dir);ray.far=L;const hw=ray.intersectObjects(walls,false)[0];
- let dc=L;if(hw){dc=Math.max(.6,hw.distance-.25);v3.copy(head).addScaledVector(dir,dc)}if(dc<1.8){v3.y+=(1.8-dc)*.45}{const op=Math.max(.18,Math.min(1,(dc-.45)/1.2));if(Math.abs(op-pOp)>.02){pOp=op;pMats.forEach(m=>{m.transparent=op<1;m.opacity=op;m.depthWrite=op>=1})}}v3.y=Math.min(H-.3,v3.y);v3.z=Math.min(ZF-.35,Math.max(ZB+.35,v3.z));v3.x=Math.max(-W+.3,Math.min(W-.3,v3.x));
+ let dc=L;if(hw){dc=Math.max(.6,hw.distance-.25);v3.copy(head).addScaledVector(dir,dc)}if(dc<1.8){v3.y+=(1.8-dc)*.45}{const op=Math.max(.18,Math.min(1,(dc-.45)/1.2));if(Math.abs(op-pOp)>.02){pOp=op;pMats.forEach(m=>{m.transparent=op<1;m.opacity=op;m.depthWrite=op>=1})}}v3.y=Math.min(6.6,Math.max(.6,v3.y));v3.z=Math.min(ZF-.35,Math.max(ZB+.35,v3.z));v3.x=Math.max(-W+.3,Math.min(W-.3,v3.x));
  cam.position.lerp(v3,1-Math.exp(-dt*6));{const sq=Math.max(0,1-dc/2.6);lookT.copy(head).addScaledVector(dir,-4*sq);lookT.y=head.y+.2*sq+lookUp;lookS.lerp(lookT,1-Math.exp(-dt*6));cam.lookAt(lookS)}
  sun.position.set(player.position.x+3,9,player.position.z+4);sun.target.position.copy(player.position);
  // interactions
