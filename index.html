@@ -930,7 +930,7 @@ getGLB('m_arcade').then(o=>{const w=fitProp(o,2.05);w.rotation.y=-Math.PI/2;hide
  }).catch(e=>console.warn('arcade glb',e));
 getGLB('m_fortune').then(o=>{const w=fitProp(o,2.15);hidePrims(fortG,[fortBall]);fortG.add(w);fortBall.position.y=1.32;fortBall.scale.setScalar(.85);const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWT,color:'#ff4fe0',blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.95}));gs.scale.set(1.1,1.1,1);gs.position.y=1.32;fortG.add(gs)}).catch(e=>console.warn('fortune glb',e));
 // skateboard — parked in the lobby, F to ride
-let scooter=null,riding=false;const SCP=new THREE.Vector3(3.3,0,-.9);let scYaw=Math.PI*.5;
+let scooter=null,riding=false;const SCP=new THREE.Vector3(-1.5,0,1.9);let scYaw=Math.PI*.38;
 getGLB('m_skate').then(o=>{const w=fitLen(o,.84);scooter=new THREE.Group();scooter.add(w);w.rotation.y=SC_ROT;scooter.position.copy(SCP);scooter.rotation.y=scYaw;S.add(scooter);
 }).catch(e=>console.warn('scooter glb',e));
 const SC_ROT=0,SK_Y=.1;
@@ -1039,9 +1039,12 @@ const cityGround=(function city(){
 })();
 // skateboard rental — glowing pad right beside the exhibition entrance
 {const pad=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.75),wmat(wcv(1.5,.75,(g,w,h,px)=>{g.strokeStyle='#00d84a';g.shadowColor='#00d84a';g.shadowBlur=px*.05;g.lineWidth=px*.02;g.beginPath();g.roundRect(px*.05,px*.05,w-px*.1,h-px*.1,px*.08);g.stroke()},200)));
- pad.rotation.x=-Math.PI/2;pad.position.set(3.3,.016,-.9);S.add(pad);floorGlow(3.3,-.9,1.1,'#00d84a',.22);
+ pad.rotation.x=-Math.PI/2;pad.rotation.z=Math.PI*.38-Math.PI/2;pad.position.set(SCP.x,.016,SCP.z);S.add(pad);floorGlow(SCP.x,SCP.z,1.5,'#00d84a',.42);
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.4),wmat(glassCv(1.4,.4,(g,w,h,px)=>{g.textAlign='center';g.fillStyle='#fff';g.shadowColor='rgba(255,255,255,.6)';g.shadowBlur=px*.025;g.font=`${px*.115}px "PT-PearSansR","Noto Sans KR"`;g.fillText('스케이트보드 대여소',w/2,h*.62)},'#00d84a')));
- sg.position.set(3.3,1.35,-1.74);S.add(sg)}
+ sg.position.set(SCP.x-1.25,1.45,SCP.z-.1);sg.rotation.y=.35;S.add(sg);
+ // 안내판 기둥(바닥에 세움)
+ {const pm=new THREE.MeshStandardMaterial({color:'#1b1c22',roughness:.5,metalness:.5});const po=new THREE.Mesh(new THREE.CylinderGeometry(.03,.035,1.25,10),pm);po.position.set(SCP.x-1.25,.62,SCP.z-.12);S.add(po);
+  const ba=new THREE.Mesh(new THREE.CylinderGeometry(.18,.2,.04,16),pm);ba.position.set(SCP.x-1.25,.02,SCP.z-.12);S.add(ba)}}
 // 우체통 — 중앙 마당 · 문의하기 (POST BOX, 접수대 대체)
 const PBX=0,PBZ=-34;
 (function postbox(){
@@ -1198,8 +1201,8 @@ const PBX=0,PBZ=-34;
  // 스케이트보드 위 아래방향 화살표(바운스)
  function chevTex(col){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.clearRect(0,0,128,128);g.strokeStyle=col;g.lineWidth=20;g.lineCap='round';g.lineJoin='round';g.shadowColor=col;g.shadowBlur=22;g.beginPath();g.moveTo(26,42);g.lineTo(64,86);g.lineTo(102,42);g.stroke();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
  const chTex=chevTex('#00e24a');
- for(let i=0;i<3;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:chTex,transparent:true,depthTest:false,opacity:.95-i*.22,fog:false}));sp.scale.set(.62,.62,1);const by=1.55+i*.36;sp.position.set(SCP.x,by,SCP.z);sp.renderOrder=6;S.add(sp);markers.push([sp,by]);}
- marker('스케이트보드','F로 타기','#00e24a',SCP.x,2.75,SCP.z);
+ for(let i=0;i<3;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:chTex,transparent:true,depthTest:false,opacity:.95-i*.22,fog:false}));sp.scale.set(.62,.62,1);const by=.95+i*.3;sp.position.set(SCP.x,by,SCP.z);sp.renderOrder=6;S.add(sp);markers.push([sp,by]);}
+ marker('스케이트보드','F로 타기','#00e24a',SCP.x,2.0,SCP.z);
 
  // ---- 주차 차량 (중앙 스트립, 작품 감상 x±5 회피) ----
  const tireMat=new THREE.MeshStandardMaterial({color:'#101014',roughness:.9});
