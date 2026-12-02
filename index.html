@@ -405,13 +405,14 @@ const C={blue:'#1f6bff',mag:'#ff2bd6',ink:'#0e0e0e',grn:'#00b823',white:'#ffffff
 
 /* renderer */
 const canvas=$('c');const R=new THREE.WebGLRenderer({canvas,antialias:true});
-let PR=Math.min(devicePixelRatio,1.5);R.setPixelRatio(PR);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;
+const COARSE=matchMedia('(pointer:coarse)').matches; // 휴대폰: 그림자 끄고 해상도 1배로 시작
+let PR=COARSE?1:Math.min(devicePixelRatio,1.5);R.setPixelRatio(PR);R.shadowMap.enabled=!COARSE;R.shadowMap.type=THREE.PCFShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.1;
 const S=new THREE.Scene();S.background=new THREE.Color('#05060f');S.fog=new THREE.Fog('#070816',22,88);
 const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.14;
 const cam=new THREE.PerspectiveCamera(66,1,.05,140);cam.position.set(0,4,22);
 S.add(new THREE.HemisphereLight('#6a7cff','#2a0c30',1.15));
-const sun=new THREE.DirectionalLight('#b9c3ff',.9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+const sun=new THREE.DirectionalLight('#b9c3ff',.9);sun.castShadow=!COARSE;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:20});sun.shadow.bias=-.0005;S.add(sun,sun.target);
 const CORR=[6,-6,-16,-26,-36,-44];CORR.forEach((z,i)=>{floorGlow(i%2?-2.5:2.5,z,3.4,i%2?'#ff2bd6':'#3d7bff',.32);glow(i%2?-2.5:2.5,4.97,z,3,3,i%2?'#ff2bd6':'#3d7bff',.5,Math.PI/2,0)});const realL=[];[6,-22,-40].forEach((z,i)=>{const p=new THREE.PointLight(i%2?'#ff2bd6':'#3d7bff',34,18,2);p.position.set(i%2?-2.5:2.5,4.2,z);S.add(p);realL.push(p)});
 
@@ -419,7 +420,7 @@ const CORR=[6,-6,-16,-26,-36,-44];CORR.forEach((z,i)=>{floorGlow(i%2?-2.5:2.5,z,
 const W=7,H=5,ZF=10,ZB=-47;const walls=[];const boxes=[];
 const mWall=new THREE.MeshStandardMaterial({color:'#f2f1ec',roughness:.92});const TL0=new THREE.TextureLoader();
 const CANWEBM=!!document.createElement('video').canPlayType('video/webm; codecs="vp9"');
-const VSRC=p=>CANWEBM?p.replace(/\.mp4$/,'.webm'):p;
+const VSRC=p=>p; // H.264 mp4가 webm보다 가벼워 mp4로 통일
 // riso/cyber gradient map — re-tones footage into the hall's palette (navy → blue → magenta → pale pink)
 function cyberGrade(m){m.onBeforeCompile=sh=>{sh.uniforms.uT={value:0};m.userData.sh=sh;sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  float L=dot(diffuseColor.rgb,vec3(.299,.587,.114));L=smoothstep(.04,.96,L);
@@ -800,6 +801,10 @@ function roomTextCv(cv,S_,vin,VW,VH){const PX=330;cv.width=Math.round(VW*PX);cv.
  const bh=lines.reduce((a,l)=>a+l.length*fs*1.5,0)+(lines.length-1)*fs*.7-fs*.5; // 마지막 줄 아랫선을 판 아랫선(=작품 아랫선)에 맞춤
  g.fillStyle='#1d1e24';let y=H_-bh-fs*.08;lines.forEach((ls,pi)=>{ls.forEach(l=>{g.fillText(l,0,y);y+=fs*1.5});y+=fs*.7})}
 /* ---- 작품 걸기(공통) ---- */
+let HW_LAZY=false;const LAZY=[];let lazyBusy=0;
+// 가게 안 작품 사진은 입장 후 가까운 가게부터 차례로 받음(첫 로딩 단축)
+function lazyPump(){while(lazyBusy<2&&LAZY.length){const P_=player.position;LAZY.sort((a,b)=>Math.hypot(a.x-P_.x,a.z-P_.z)-Math.hypot(b.x-P_.x,b.z-P_.z));const it=LAZY.shift();lazyBusy++;
+  TL0.load(it.src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const m=it.m;m.map=t;m.emissiveMap=t;m.color.set('#ffffff');m.emissive.set('#ffffff');m.needsUpdate=true;lazyBusy--;lazyPump()},undefined,()=>{lazyBusy--;lazyPump()})}}
 function hangWork(w,i,P){const n=new THREE.Vector3(Math.sin(P.ry),0,Math.cos(P.ry)),t=new THREE.Vector3(Math.cos(P.ry),0,-Math.sin(P.ry)),ceil=P.ceil||4.72;
  if(w.vin&&P.panel){imgDone++;const VW=P.vw,VH=P.vh;const cv=document.createElement('canvas');const draw=()=>roomTextCv(cv,P.panel,w.vin,VW,VH);draw();LBL.push([cv,draw]);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(VW,VH),new THREE.MeshBasicMaterial({map:tex(cv),transparent:true,depthWrite:false}));m.position.set(P.x+n.x*.012,P.y,P.z+n.z*.012);m.rotation.y=P.ry;S.add(m);
@@ -810,9 +815,9 @@ function hangWork(w,i,P){const n=new THREE.Vector3(Math.sin(P.ry),0,Math.cos(P.r
   wallGlow(P.x+n.x*.03,P.top-VH*.45,P.z+n.z*.03,VW*1.5,VH*1.7,P.ry,'#fff1dc',P.lob?.28:.22);floorGlow(P.x+n.x*1.2,P.z+n.z*1.2,1.6,'#fff1dc',.12);
   const can=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,.25,12),mDark);can.position.set(P.x+n.x*.42,ceil,P.z+n.z*.42);S.add(can);return}
  const ww=P.ww,hh=ww*(w.asp||(w.ar?1:1311/2020)),y=P.y;
- const t_=TL.load(SRC(w),()=>{imgDone++;prog()},undefined,()=>{imgDone++;prog()});t_.colorSpace=THREE.SRGBColorSpace;t_.anisotropy=8;
+ let t_;if(HW_LAZY){imgDone++;t_=null}else{t_=TL.load(SRC(w),()=>{imgDone++;prog()},undefined,()=>{imgDone++;prog()});t_.colorSpace=THREE.SRGBColorSpace;t_.anisotropy=8}
  const fr=new THREE.Mesh(new THREE.BoxGeometry(ww+.1,hh+.1,.06),mDark);
- const pic=new THREE.Mesh(new THREE.PlaneGeometry(ww,hh),new THREE.MeshStandardMaterial({map:t_,emissiveMap:t_,emissive:'#ffffff',emissiveIntensity:.7,roughness:.55}));
+ const pic=new THREE.Mesh(new THREE.PlaneGeometry(ww,hh),new THREE.MeshStandardMaterial(t_?{map:t_,emissiveMap:t_,emissive:'#ffffff',emissiveIntensity:.7,roughness:.55}:{color:'#2a2b31',emissive:'#000000',emissiveIntensity:.7,roughness:.55}));if(!t_)LAZY.push({m:pic.material,src:SRC(w),x:P.x,z:P.z});
  const grp=new THREE.Group();grp.add(fr);pic.position.z=.035;grp.add(pic);grp.position.set(P.x,y,P.z);grp.rotation.y=P.ry;S.add(grp);
  if(!P.noLabel){const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.24),new THREE.MeshBasicMaterial({map:tex(label(PROJ[w.k].t,(w.p?String(w.p).padStart(2,'0'):w.no||'··')+' — '+w.c,640,128,C.ink,'#ffffff',40))}));
   const o=ww/2-.6;pl.position.set(P.x+t.x*o+n.x*.01,y-hh/2-(P.small?.2:.3),P.z+t.z*o+n.z*.01);pl.rotation.y=P.ry;S.add(pl)}
@@ -823,7 +828,7 @@ WORKS.forEach((w,i)=>{thumbs[i]=SRC(w);if(w.w==='X'){imgDone++;return}
  if(w.w==='LL'){hangWork(w,i,{x:-W+.06,z:4-.35,ry:Math.PI/2,vw:5.8,vh:2.6,top:3.7,lob:1});return}
  if(w.w==='LP'){hangWork(w,i,{x:-W+.06,z:8.3,ry:Math.PI/2,ww:2.05,y:3.7-2.05/2});return}
  if(w.w==='PR'||w.w==='PL'){const L=w.w==='PL';hangWork(w,i,{x:L?-W+.06:W-.06,z:w.z,ry:L?Math.PI/2:-Math.PI/2,ww:3,y:2.2,top:2.2+1.5*1311/2020})}});
-RLIST.forEach(r=>{const list=WORKS.map((w,i)=>[w,i]).filter(([w])=>w.k===r.k&&w.w!=='X');const ceil=RH-.2,{xf,xb,u,z0,z1,zc}=r,ryB=u>0?-Math.PI/2:Math.PI/2;
+HW_LAZY=true;RLIST.forEach(r=>{const list=WORKS.map((w,i)=>[w,i]).filter(([w])=>w.k===r.k&&w.w!=='X');const ceil=RH-.2,{xf,xb,u,z0,z1,zc}=r,ryB=u>0?-Math.PI/2:Math.PI/2;
  const side=(L,b,o)=>Object.assign({x:xf+u*b,z:L?z1-.06:z0+.06,ry:L?Math.PI:0,ceil},o);
  if(r.k==='do'){list.forEach(([w,i])=>{if(w.vin)hangWork(w,i,side(true,2.6,{vw:3.6,vh:2.8,top:3.4,ink:'#1a1b20'}));else hangWork(w,i,{x:xb-u*.06,z:zc,ry:ryB,ww:3.8,y:1.72,ceil})});
   /* 임시 액자: 새 옵스 작업이 들어오면 WORKS에 k:'do' 항목으로 교체 */
@@ -853,7 +858,7 @@ RLIST.forEach(r=>{const list=WORKS.map((w,i)=>[w,i]).filter(([w])=>w.k===r.k&&w.
  back.forEach(([w,i],b)=>{const P={x:xb-u*.06,z:zc+(back.length>1?(b-(back.length-1)/2)*3.6:0),ry:ryB,ceil};if(w.vin)Object.assign(P,{panel:SEC[r.k],vw:Math.min(r.RW-2.4,5.6),vh:3*1311/2020,y:2.0});else Object.assign(P,{ww:3.8,y:1.72});hangWork(w,i,P)});
  sides.forEach(([w,i],j)=>{if(r.o.grid){const half=Math.ceil(sides.length/2),sd=j<half?0:1,s2=sd?j-half:j,col=s2>>1,row=s2&1;hangWork(w,i,side(!sd,2.4+col*2.7,{y:row?3.05:1.45,ww:2.1,small:true,noLabel:!!row}))}
   else hangWork(w,i,side(j%2===0,2.7+(j>>1)*3.6,{y:2.0,ww:w.asp?2.7:3}))});
-});
+});HW_LAZY=false;
 // FLORMONDE — steel umbrella stand (W402 D451 H649), on a plinth
 const objs=[];
 const mPop=new THREE.MeshStandardMaterial({color:'#e2401c',roughness:.42,metalness:.25,side:THREE.DoubleSide});
@@ -1287,7 +1292,7 @@ function toggleRide(){if(!scooter)return;if(riding){riding=false;player.position
 const player=new THREE.Group();player.position.set(0,28,5);player.rotation.y=Math.PI;S.add(player);
 let mixer=null,walk=null;const fallback=new THREE.Mesh(new THREE.CapsuleGeometry(.28,1.1,6,12),new THREE.MeshStandardMaterial({color:'#0d0d0d',roughness:.4}));
 fallback.position.y=.85;fallback.castShadow=true;
-let charReady=false;let entered=false;function done(){if(!(charReady&&imgDone===WORKS.length)||entered)return;entered=true;setTimeout(pumpGQ,300);$('lt').textContent='100%';$('bar').firstChild.style.width='100%';setTimeout(()=>{$('load').classList.add('gone');intro=0},350)}
+let charReady=false;let entered=false;function done(){if(!(charReady&&imgDone===WORKS.length)||entered)return;entered=true;setTimeout(pumpGQ,300);setTimeout(lazyPump,120);$('lt').textContent='100%';$('bar').firstChild.style.width='100%';setTimeout(()=>{$('load').classList.add('gone');intro=0},350)}
 async function getChar(onp,url='char.fbx'){const r=await fetch(url);if(!r.ok)throw 0;const total=+r.headers.get('content-length')||3189727;const rd=r.body.getReader();const parts=[];let got=0;
  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp({loaded:got,total})}
  return await new Blob(parts).arrayBuffer()}
