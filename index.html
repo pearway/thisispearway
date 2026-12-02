@@ -821,7 +821,20 @@ WORKS.forEach((w,i)=>{thumbs[i]=SRC(w);if(w.w==='X'){imgDone++;return}
  if(w.w==='PR'||w.w==='PL'){const L=w.w==='PL';hangWork(w,i,{x:L?-W+.06:W-.06,z:w.z,ry:L?Math.PI/2:-Math.PI/2,ww:3,y:2.2,top:2.2+1.5*1311/2020})}});
 RLIST.forEach(r=>{const list=WORKS.map((w,i)=>[w,i]).filter(([w])=>w.k===r.k&&w.w!=='X');const ceil=RH-.2,{xf,xb,u,z0,z1,zc}=r,ryB=u>0?-Math.PI/2:Math.PI/2;
  const side=(L,b,o)=>Object.assign({x:xf+u*b,z:L?z1-.06:z0+.06,ry:L?Math.PI:0,ceil},o);
- if(r.k==='do'){list.forEach(([w,i])=>{if(w.vin)hangWork(w,i,side(true,2.6,{vw:3.6,vh:2.8,top:3.4,ink:'#1a1b20'}));else hangWork(w,i,{x:xb-u*.06,z:zc,ry:ryB,ww:3.8,y:1.72,ceil})});return}
+ if(r.k==='do'){list.forEach(([w,i])=>{if(w.vin)hangWork(w,i,side(true,2.6,{vw:3.6,vh:2.8,top:3.4,ink:'#1a1b20'}));else hangWork(w,i,{x:xb-u*.06,z:zc,ry:ryB,ww:3.8,y:1.72,ceil})});
+  /* 임시 액자: 새 옵스 작업이 들어오면 WORKS에 k:'do' 항목으로 교체 */
+  [['01','도구 준비 중']].forEach(([no,tt],j)=>{const P=side(false,3.6,{y:2.0}),ww=2.5,hh=ww*1311/2020;
+   const cv=document.createElement('canvas');const draw=()=>{cv.width=760;cv.height=Math.round(760*hh/ww);const g=cv.getContext('2d'),W_=cv.width,H_=cv.height;
+    g.fillStyle='#1b1d22';g.fillRect(0,0,W_,H_);g.strokeStyle='rgba(255,255,255,.06)';g.lineWidth=1;for(let x=38;x<W_;x+=38){g.beginPath();g.moveTo(x,0);g.lineTo(x,H_);g.stroke()}for(let y=38;y<H_;y+=38){g.beginPath();g.moveTo(0,y);g.lineTo(W_,y);g.stroke()}
+    g.strokeStyle='rgba(255,255,255,.28)';g.setLineDash([10,8]);g.lineWidth=2;g.strokeRect(34,34,W_-68,H_-68);g.setLineDash([]);
+    g.textBaseline='top';g.textAlign='left';g.fillStyle='#8f939e';g.font='600 22px "IBM Plex Mono","Noto Sans KR"';g.fillText('07  ·  OPS '+no,62,62);
+    g.fillStyle='#e9eaee';g.font=`52px "${SEC.do.f}","Noto Sans KR"`;g.fillText(tt,62,H_-62-52-38);
+    g.fillStyle='#8f939e';g.font='500 22px "Noto Sans KR"';g.fillText('곧 이 자리에 걸려요',62,H_-62-26)};
+   draw();LBL.push([cv,draw]);const n=new THREE.Vector3(Math.sin(P.ry),0,Math.cos(P.ry));
+   const grp=new THREE.Group();const fr=new THREE.Mesh(new THREE.BoxGeometry(ww+.1,hh+.1,.06),mDark);grp.add(fr);
+   const pic=new THREE.Mesh(new THREE.PlaneGeometry(ww,hh),new THREE.MeshBasicMaterial({map:tex(cv)}));pic.position.z=.035;grp.add(pic);grp.position.set(P.x,P.y,P.z);grp.rotation.y=P.ry;S.add(grp);
+   const can=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,.25,12),mDark);can.position.set(P.x+n.x*.42,ceil,P.z+n.z*.42);S.add(can)});
+  return}
  const back=list.filter(([w])=>w.vin||w.w==='MR'),sides=list.filter(([w])=>!(w.vin||w.w==='MR'));
  back.forEach(([w,i],b)=>{const P={x:xb-u*.06,z:zc+(back.length>1?(b-(back.length-1)/2)*3.6:0),ry:ryB,ceil};if(w.vin)Object.assign(P,{panel:SEC[r.k],vw:Math.min(r.RW-2.4,5.6),vh:3*1311/2020,y:2.0});else Object.assign(P,{ww:3.8,y:1.72});hangWork(w,i,P)});
  sides.forEach(([w,i],j)=>{if(r.o.grid){const half=Math.ceil(sides.length/2),sd=j<half?0:1,s2=sd?j-half:j,col=s2>>1,row=s2&1;hangWork(w,i,side(!sd,2.4+col*2.7,{y:row?3.05:1.45,ww:2.1,small:true,noLabel:!!row}))}
