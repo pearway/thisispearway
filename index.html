@@ -66,7 +66,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #seo{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 #openIdx{font:600 12px "IBM Plex Mono";letter-spacing:.14em;background:rgba(7,7,13,.62);color:var(--yel);border:1px solid var(--yel);padding:12px 18px;cursor:pointer;min-height:44px;box-shadow:0 0 14px rgba(255,242,122,.25),inset 0 0 10px rgba(255,242,122,.12);transition:background .15s}
 #openIdx:hover{background:var(--yel);color:var(--ink)}
-#tr{display:flex;gap:8px}#openStamp{font:600 12px "IBM Plex Mono";letter-spacing:.1em;background:rgba(7,7,13,.62);color:#fff;border:1px solid rgba(255,255,255,.55);padding:12px 14px;cursor:pointer;min-height:44px}#openStamp b{color:var(--yel)}#openStamp:hover{background:#fff;color:var(--ink)}#openStamp:hover b{color:var(--ink)}#openStamp.full{border-color:var(--yel);color:var(--yel);box-shadow:0 0 14px rgba(255,242,122,.35)}
+#tr{display:flex;gap:8px}#sndb{display:grid;place-items:center;width:44px;min-height:44px;background:rgba(7,7,13,.62);color:#fff;border:1px solid rgba(255,255,255,.55);cursor:pointer;padding:0}#sndb:hover{background:#fff;color:var(--ink)}#sndb .x{display:none}#sndb[aria-pressed=false] .x{display:inline}#sndb[aria-pressed=false] .w1,#sndb[aria-pressed=false] .w2{display:none}#sndb[aria-pressed=false]{color:#8f939e}#openStamp{font:600 12px "IBM Plex Mono";letter-spacing:.1em;background:rgba(7,7,13,.62);color:#fff;border:1px solid rgba(255,255,255,.55);padding:12px 14px;cursor:pointer;min-height:44px}#openStamp b{color:var(--yel)}#openStamp:hover{background:#fff;color:var(--ink)}#openStamp:hover b{color:var(--ink)}#openStamp.full{border-color:var(--yel);color:var(--yel);box-shadow:0 0 14px rgba(255,242,122,.35)}
 #stampc{position:fixed;inset:0;z-index:13;display:none;place-items:center;background:rgba(5,6,15,.88);padding:20px}#stampc.on{display:grid}
 #stampc .sbox{width:min(540px,100%);display:grid;gap:14px;background:#07070d;border:1px solid #3d7bff;box-shadow:0 0 30px rgba(61,123,255,.35);padding:24px;max-height:92vh;overflow:auto}
 #stampc .sdesc{margin:0;color:#cfd6ff;font:14px/1.7 "Noto Sans KR"}
@@ -79,7 +79,9 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 @media(max-width:760px){#openStamp{padding:10px 9px;letter-spacing:.04em}#sgrid{grid-template-columns:repeat(4,1fr);gap:6px}#sgrid .st i{width:38px;height:38px}}#openJump{font:600 12px "IBM Plex Mono";letter-spacing:.14em;background:rgba(7,7,13,.62);color:#fff;border:1px solid rgba(255,255,255,.55);padding:12px 16px;cursor:pointer;min-height:44px;transition:background .15s}
 #openJump:hover,#openJump[aria-expanded=true]{background:#fff;color:var(--ink)}#openJump .k{display:inline-block;font:600 10px "IBM Plex Mono";border:1px solid currentColor;padding:1px 5px;margin-right:8px}
 #jump{top:74px;right:22px;width:236px;pointer-events:auto;background:rgba(7,7,13,.9);border:1px solid rgba(255,255,255,.22);padding:6px;display:none;z-index:30;box-shadow:0 12px 40px rgba(0,0,0,.5)}
-#jump.on{display:grid}#jump button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:40px;cursor:pointer;color:#e9eaee;font:14px "Noto Sans KR"}
+#jump.on{display:grid}#jump .tour{color:var(--yel);border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:4px}#jump .tour small{font:11px "Noto Sans KR";color:#8f939e;margin-left:auto}
+#tourbar{left:50%;right:auto;top:18px;transform:translateX(-50%);display:none;align-items:center;gap:12px;background:rgba(7,7,13,.85);border:1px solid var(--yel);padding:8px 8px 8px 16px;pointer-events:auto;font:14px "Noto Sans KR";color:#fff;white-space:nowrap}#tourbar.on{display:flex}#tourbar small{color:#8f939e}#tourbar button{all:unset;cursor:pointer;background:var(--yel);color:#0d0e12;font:700 13px "Noto Sans KR";padding:7px 12px}
+@media(max-width:760px){#tourbar{top:auto;bottom:160px}#tourbar small{display:none}}#jump button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:40px;cursor:pointer;color:#e9eaee;font:14px "Noto Sans KR"}
 #jump button:hover,#jump button:focus-visible{background:rgba(255,255,255,.1)}#jump .no{font:600 11px "IBM Plex Mono";color:#8f939e;width:18px}#jump .dot{width:8px;height:8px;border-radius:50%;flex:none}
 @media(max-width:760px){#openJump,#openIdx{padding:10px 11px;letter-spacing:.06em}#openJump .k,#openIdx .k{display:none}#jump{top:66px;right:14px}}
 #openIdx small{display:block;font:11px "PT-PearSansR","Noto Sans KR";letter-spacing:0;color:#cfd6ff;margin-top:3px}#openIdx:hover small{color:var(--ink)}
@@ -309,8 +311,9 @@ body.cine .hud,body.cine #joy{opacity:0!important;pointer-events:none!important}
 <h2>하는 일</h2><ul><li><a href="/signage">간판·사이니지</a> 디자인부터 제작, 설치까지</li><li><a href="/brand">브랜드 그래픽</a> 로고, 패키지, 포스터, 유니폼</li><li><a href="https://peartype.kr">페어타입파운더리</a> 개성 있는 한글 서체, 무료 배포와 상업용 라이선스</li><li>플로르몽드 금속 꽃 오브제</li><li>디자인 옵스 매장 운영을 돕는 대시보드와 현장 도구</li></ul>
 <h2>작업</h2><ul><li><a href="/woosundam">우선담 사이니지</a> 강남 논현 한우 구이 우선담의 외관 간판, 백릿 벽 글씨, 안내 사인</li><li><a href="/jindaegam">진대감 사이니지</a> 차돌삼합 진대감의 외관 사인, 돌출 간판, 주차장·룸·유리문 안내</li><li><a href="/darak">미니창고 다락 사이니지</a> 셀프스토리지 다락의 외관 사인, 유도 사인, 박스 패키지</li><li><a href="/chickenfarmers">치킨파머스 사이니지</a> 치킨파머스 매장 전경, 라운드 돌출 사인, 입간판, 엠블럼</li><li><a href="/bbyeoguijib">뼈구이집 사이니지</a> 뼈구이집 외관 사인, 실내 사이니지, 포렴, 유도 사인</li><li><a href="/alldaycrepe">올데이크레페 사이니지</a> 올데이크레페 라운드 돌출 사인, 입간판, 실내 사인</li><li><a href="/samdungine">삼둥이네 푸줏간 브랜드</a> 한우 정육점 삼둥이네 푸줏간 로고, 명함, 패키지, 매장 간판</li><li><a href="/woosundam-graphic">우선담 브랜드 그래픽</a> 아치형 워드마크, 포스터 시리즈, 패키지, 유니폼</li><li><a href="/chickenfarmers-graphic">치킨파머스 브랜드 그래픽</a> 로고, 엠블럼, 마스코트, 패키지</li><li><a href="/bbyeoguijib-graphic">뼈구이집 브랜드 그래픽</a> 붓글씨 로고, 메뉴판, 패키지, 유니폼</li><li><a href="/alldaycrepe-graphic">올데이크레페 브랜드 그래픽</a> 로고, 포스터, 포장지, 컵 슬리브, 유니폼</li><li><a href="/studioaiwa-graphic">스튜디오 아이와 브랜드 그래픽</a> 로고, 패키지, 브로슈어, 쇼핑백, 전시 부스</li></ul>
 <p><a href="/about">소개</a> · 문의 <a href="mailto:ppearwayy@gmail.com">ppearwayy@gmail.com</a> · <a href="https://instagram.com/thisispearway">인스타그램</a></p></section>
-<div class="hud" id="tr"><button id="openStamp" aria-controls="stampc">도장 <b id="stn">0/8</b></button><button id="openJump" aria-expanded="false" aria-controls="jump"><span class="k">G</span>바로가기</button><button id="openIdx"><span class="k">TAB</span>아카이브</button></div>
+<div class="hud" id="tr"><button id="sndb" aria-label="소리 끄기" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9l6 6M22 9l-6 6"/></svg></button><button id="openStamp" aria-controls="stampc">도장 <b id="stn">0/8</b></button><button id="openJump" aria-expanded="false" aria-controls="jump"><span class="k">G</span>바로가기</button><button id="openIdx"><span class="k">TAB</span>아카이브</button></div>
 <div class="hud" id="jump" role="menu" aria-label="가게 바로가기"></div>
+<div class="hud" id="tourbar" role="status"><span>자동 둘러보기 중</span><small>움직이면 멈춰요</small><button id="tourstop" type="button">멈추기</button></div>
 <div class="hud" id="mapwrap"><canvas id="map" width="360" height="360"></canvas><span class="n">N</span><span class="zn" id="zone"></span></div>
 <div class="hud" id="banner"><div class="mono" id="bsec"></div><div class="ransom" id="btitle"></div></div>
 <div class="hud" id="toasts"></div>
@@ -839,7 +842,7 @@ function roomTextCv(cv,S_,vin,VW,VH){const PX=330;cv.width=Math.round(VW*PX);cv.
 /* ---- 작품 걸기(공통) ---- */
 // 방문 기록(GA): 가게 입장·체류 초·작품 열람·바로가기·문의
 function ga(ev,p){try{if(typeof gtag==='function')gtag('event',ev,Object.assign({transport_type:'beacon'},p||{}))}catch(e){}}
-let trRoom=null,trT=0;function shopTrack(){const k=curRoom?curRoom.k:null;if(k===trRoom)return;const now=performance.now();if(trRoom){const sec=Math.round((now-trT)/1000);if(sec>=2)ga('shop_dwell',{shop:trRoom,value:sec})}trRoom=k;trT=now;if(k){ga('shop_enter',{shop:k});if(typeof stamp==='function')stamp(k)}}
+let trRoom=null,trT=0;function shopTrack(){const k=curRoom?curRoom.k:null;if(k===trRoom)return;const now=performance.now();if(trRoom){const sec=Math.round((now-trT)/1000);if(sec>=2)ga('shop_dwell',{shop:trRoom,value:sec})}trRoom=k;trT=now;if(k){ga('shop_enter',{shop:k});if(typeof stamp==='function')stamp(k);if(typeof chime==='function')chime()}}
 addEventListener('pagehide',()=>{if(trRoom){const sec=Math.round((performance.now()-trT)/1000);if(sec>=2)ga('shop_dwell',{shop:trRoom,value:sec})}});
 let HW_LAZY=false;const LAZY=[];let lazyBusy=0;
 // 가게 안 작품 사진은 입장 후 가까운 가게부터 차례로 받음(첫 로딩 단축)
@@ -1431,14 +1434,49 @@ function enterDoor(){qMark('door');busy=true;doorDir=3;target=null;pending=null;
 $('back').onclick=()=>{$('gate').classList.remove('on','fb');doorDir=-1;target=null;pending=null;player.position.set(0,0,ZB+3);yaw=baseYaw=0;setTimeout(()=>busy=false,400)};
 // 가게 바로가기 — 가게 문 앞으로 옮겨 서서 문을 바라봄
 const JUMP=[['ab','00','로비','#ffffff'],...['cf','dl','fm','wo','pt','sg','do','gr'].map(k=>[k,SEC[k].n,SEC[k].ko,SEC[k].c])].sort((a,b)=>a[1]-b[1]);
-$('jump').innerHTML=JUMP.map(([k,n,ko,c])=>`<button role="menuitem" data-k="${k}"><span class="no">${n}</span><span class="dot" style="background:${c}"></span>${ko}</button>`).join('');
+$('jump').innerHTML='<button role="menuitem" data-k="tour" class="tour"><span class="no">▶</span>자동 둘러보기 <small>약 1분 반</small></button>'+JUMP.map(([k,n,ko,c])=>`<button role="menuitem" data-k="${k}"><span class="no">${n}</span><span class="dot" style="background:${c}"></span>${ko}</button>`).join('');
 function jumpMenu(on){$('jump').classList.toggle('on',on);$('openJump').setAttribute('aria-expanded',on)}
 $('openJump').onclick=e=>{e.stopPropagation();jumpMenu(!$('jump').classList.contains('on'))};
-$('jump').onclick=e=>{const b=e.target.closest('button');if(!b)return;jumpTo(b.dataset.k);jumpMenu(false)};
-addEventListener('pointerdown',e=>{if(!e.target.closest('#jump,#openJump'))jumpMenu(false)});
+$('jump').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='tour')tourStart();else{tourStop();jumpTo(b.dataset.k)}jumpMenu(false)};
+addEventListener('pointerdown',e=>{const t=e.target;if(!(t&&t.closest&&t.closest('#jump,#openJump')))jumpMenu(false)});
 function jumpTo(k){ga('jump',{shop:k});target=null;pending=null;if(k==='ab'){player.position.set(0,0,5);yaw=baseYaw=0}else{const d=DOORS.find(q=>q.k===k);if(!d)return;player.position.set(d.p.x+d.n.x*2.6,0,d.p.z+d.n.z*2.6);yaw=baseYaw=Math.atan2(d.n.x,d.n.z)}
  camSnap=true;const j=JUMP.find(q=>q[0]===k);toast('바로가기',j[1]+' '+j[2])}
 addEventListener('keydown',e=>{if(e.code==='KeyG'&&started&&!busy&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){jumpMenu(!$('jump').classList.contains('on'))}else if(e.code==='Escape'){jumpMenu(false);if($('stampc').classList.contains('on'))closeStamp()}});
+// 소리 — 파일 없이 만드는 거리 소리(빗소리·네온 웅웅·먼 차 소리) + 가게 문 종소리, 실내에선 바깥 소리가 먹먹해짐
+const SND={on:true,ctx:null};try{SND.on=localStorage.getItem('pw_snd')!=='0'}catch(e){}
+function sndBtn(){$('sndb').setAttribute('aria-pressed',SND.on);$('sndb').setAttribute('aria-label',SND.on?'소리 끄기':'소리 켜기')}
+function sndInit(){if(SND.ctx||!SND.on||!entered)return;let C;try{C=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}SND.ctx=C;
+ const M=C.createGain();M.gain.value=0;M.connect(C.destination);SND.M=M;
+ const n=C.sampleRate*3,buf=C.createBuffer(1,n,C.sampleRate),d=buf.getChannelData(0);let b0=0,b1=0,b2=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*.1848)*.11}
+ const src=()=>{const s_=C.createBufferSource();s_.buffer=buf;s_.loop=true;s_.loopStart=Math.random();s_.start(0,Math.random()*2);return s_};
+ const rHP=C.createBiquadFilter();rHP.type='highpass';rHP.frequency.value=500;const rLP=C.createBiquadFilter();rLP.type='lowpass';rLP.frequency.value=5200;const rG=C.createGain();rG.gain.value=.5;src().connect(rHP);rHP.connect(rLP);rLP.connect(rG);rG.connect(M);SND.rLP=rLP;SND.rG=rG;
+ const tLP=C.createBiquadFilter();tLP.type='lowpass';tLP.frequency.value=160;const tG=C.createGain();tG.gain.value=.55;const lfo=C.createOscillator(),lg=C.createGain();lfo.frequency.value=.045;lg.gain.value=.4;lfo.connect(lg);lg.connect(tG.gain);lfo.start();src().connect(tLP);tLP.connect(tG);tG.connect(M);SND.tG=tG;
+ const hG=C.createGain();hG.gain.value=.012;[100,200,300].forEach((f,i)=>{const o=C.createOscillator();o.frequency.value=f;const g=C.createGain();g.gain.value=[1,.5,.2][i];o.connect(g);g.connect(hG);o.start()});hG.connect(M);SND.hG=hG;
+ M.gain.setTargetAtTime(.55,C.currentTime,1.2);SND.key=''}
+function sndTick(){const C=SND.ctx;if(!C)return;const inn=!!curRoom,key=inn+'|'+busy+'|'+SND.on;if(key===SND.key)return;SND.key=key;const t=C.currentTime;SND.rLP.frequency.setTargetAtTime(inn?650:5200,t,.25);SND.rG.gain.setTargetAtTime(inn?.28:.5,t,.3);SND.hG.gain.setTargetAtTime(inn?.004:.012,t,.4);SND.M.gain.setTargetAtTime(!SND.on?0:busy?.18:.55,t,.3)}
+function chime(){const C=SND.ctx;if(!C||!SND.on)return;const t=C.currentTime;[[1318.5,0],[1760,.13]].forEach(([f,dl])=>{const o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+dl);g.gain.linearRampToValueAtTime(.09,t+dl+.01);g.gain.exponentialRampToValueAtTime(.0005,t+dl+1.4);o.connect(g);g.connect(C.destination);o.start(t+dl);o.stop(t+dl+1.5)})}
+$('sndb').onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('pw_snd',SND.on?'1':'0')}catch(e){}sndBtn();if(SND.on){sndInit();SND.ctx&&SND.ctx.resume()}ga('sound',{on:SND.on})};sndBtn();
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{sndInit();if(SND.ctx&&SND.ctx.state==='suspended'&&!document.hidden)SND.ctx.resume()},{passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!SND.ctx)return;document.hidden?SND.ctx.suspend():SND.ctx.resume()});
+// 자동 둘러보기 — 가게 8곳을 차례로 걸어 들어갔다 나옴(키·조이스틱·클릭으로 멈춤)
+const TOUR={on:false,pts:[],i:0,w:0,tg:null};
+function tourBuild(){const P=[],add=(x,z,w=0,yw=null)=>P.push({x,z,w,yw}),LX=1.2; // 거리 이동은 장애물 없는 x=1.2 줄
+ const segOK=(a,b)=>{const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.2);for(let i=0;i<=n;i++){const t=i/n;if(blocked(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false}return true};
+ add(LX,-4);
+ const shop=(k,lx)=>{const d=DOORS.find(q=>q.k===k);if(!d)return;const yIn=Math.atan2(d.n.x,d.n.z),deep=ROOMS[k]?Math.min(3.4,ROOMS[k].RD-1.6):3,o={x:d.p.x+d.n.x*1.8,z:d.p.z+d.n.z*1.8};
+  let lz=d.p.z;for(const dz of [0,.5,-.5,1,-1,1.5,-1.5]){if(segOK({x:lx,z:d.p.z+dz},o)){lz=d.p.z+dz;break}}
+  add(lx,lz);add(o.x,o.z);add(d.p.x,d.p.z);add(d.p.x-d.n.x*deep,d.p.z-d.n.z*deep,2.8,yIn);add(d.p.x,d.p.z);add(o.x,o.z);add(lx,lz)};
+ ['cf','dl','wo','fm','pt'].forEach(k=>shop(k,LX));
+ const AM=(AZ0+AZ1)/2;add(LX,AM);add(W+.6,AM);add(BX0+2.2,AM);
+ ['do','sg','gr'].forEach(k=>shop(k,33));return P}
+function tourStart(){if(!started)return;TOUR.pts=tourBuild();TOUR.i=0;TOUR.w=0;TOUR.on=true;if(player.position.z>-2.2){player.position.set(0,0,-3.2);yaw=baseYaw=0;camSnap=true}TOUR.tg=null;$('tourbar').classList.add('on');ga('tour_start')}
+function tourStop(done){if(!TOUR.on)return;TOUR.on=false;target=null;TOUR.tg=null;$('tourbar').classList.remove('on');ga(done?'tour_done':'tour_stop',{step:TOUR.i});if(STP.v.size>=8&&!STP.got&&!cpSaved())setTimeout(openStamp,1200)}
+function tourStep(dt){if(target&&target!==TOUR.tg){tourStop();return}const pt=TOUR.pts[TOUR.i];if(!pt){tourStop(1);toast('자동 둘러보기','다 둘러봤어요. 마음에 드는 가게로 다시 가보세요');return}
+ if(TOUR.w>0){TOUR.w-=dt;let df=pt.yw-baseYaw;df=Math.atan2(Math.sin(df),Math.cos(df));baseYaw+=df*Math.min(1,dt*3);if(TOUR.w<=0)TOUR.i++;return}
+ if(!target){const dx=pt.x-player.position.x,dz=pt.z-player.position.z;if(Math.hypot(dx,dz)<.3){if(pt.w){TOUR.w=pt.w}else TOUR.i++;return}TOUR.tg={x:pt.x,z:pt.z};target=TOUR.tg;TOUR.st=0;TOUR.lp=null}
+ TOUR.st=(TOUR.st||0)+dt;if(TOUR.st>1.5){const P_=player.position;if(TOUR.lp&&Math.hypot(P_.x-TOUR.lp.x,P_.z-TOUR.lp.z)<.25){P_.set(target.x,0,target.z);target=null;TOUR.tg=null;TOUR.st=0;return}TOUR.lp={x:P_.x,z:P_.z};TOUR.st=0}
+ const dx=target.x-player.position.x,dz=target.z-player.position.z;if(Math.hypot(dx,dz)>.5){const want=Math.atan2(-dx,-dz);let df=want-baseYaw;df=Math.atan2(Math.sin(df),Math.cos(df));baseYaw+=df*Math.min(1,dt*2.2)}}
+$('tourstop').onclick=()=>tourStop();
 // 스탬프 투어 — 가게 입장 시 도장, 8곳 완성하면 쿠폰(coupon-issue kind:'stamp')
 const STK=['cf','dl','fm','wo','pt','sg','do','gr'];
 const STP={v:new Set(),tok:null,t:0,timer:null};try{const o=JSON.parse(localStorage.getItem('pw_stamp')||'null');if(o&&Array.isArray(o.v))o.v.forEach(k=>STK.includes(k)&&STP.v.add(k));const tk=JSON.parse(localStorage.getItem('pw_stok')||'null');if(tk&&tk.tok&&Date.now()-tk.t<1.8*3600e3){STP.tok=tk.tok;STP.t=tk.t}}catch(e){}
@@ -1453,7 +1491,7 @@ function stShowCp(c,note){$('scp').hidden=false;$('sget').hidden=true;$('scode')
 function openStamp(){busy=true;stDraw();$('stampc').classList.add('on');$('sclose').focus()}
 function closeStamp(){$('stampc').classList.remove('on');busy=false}
 $('openStamp').onclick=openStamp;$('sclose').onclick=closeStamp;$('stampc').onclick=e=>{if(e.target.id==='stampc')closeStamp()};
-function stamp(k){if(!STK.includes(k)||STP.v.has(k))return;STP.v.add(k);stSave();stHud();ga('stamp',{shop:k,count:STP.v.size});toast('도장 '+STP.v.size+'/8',SEC[k].ko);if(STP.v.size>=8){ga('stamp_full');setTimeout(openStamp,900)}}
+function stamp(k){if(!STK.includes(k)||STP.v.has(k))return;STP.v.add(k);stSave();stHud();ga('stamp',{shop:k,count:STP.v.size});toast('도장 '+STP.v.size+'/8',SEC[k].ko);if(STP.v.size>=8){ga('stamp_full');if(!TOUR.on)setTimeout(openStamp,900)}}
 function stClaim(){const b=$('sget');b.disabled=true;b.textContent='발급 중…';$('sstat').dataset.busy=1;$('sstat').textContent='';
  stTok().then(tok=>fetch(PWAPI+'/coupon-issue',{method:'POST',headers:PWH,body:JSON.stringify({kind:'stamp',device:pwVid(),token:tok||'',shops:[...STP.v]})}).then(r=>r.json().then(d=>({ok:r.ok,st:r.status,d}))))
  .then(({ok,st,d})=>{delete $('sstat').dataset.busy;b.disabled=false;b.textContent='쿠폰 받기';
@@ -1590,7 +1628,8 @@ const blocked=(x,z)=>!inArea(x,z)||boxes.some(b=>x>b[0]-RAD&&x<b[1]+RAD&&z>b[2]-
 // 카메라: 걸을 수 있는 영역 밖(건물 속)으로 못 나가게 머리→카메라 방향으로 전진 검사
 const CAMA=[[-W+.3,W-.3,ZB+.35,ZF-.35],[6.4,BX0+.6,AZ0+.3,AZ1-.3],[BX0+.3,BX1-.3,BZ0+.3,BZ1-.3],...RLIST.map(r=>[r.x0+.3,r.x1-.3,r.z0+.3,r.z1-.3]),...CONN.map(c=>[c[0],c[1],c[2]+.3,c[3]-.3])];
 const inCam=(x,z)=>CAMA.some(a=>x>=a[0]&&x<=a[1]&&z>=a[2]&&z<=a[3]);
-function camMarch(h,d,maxd){if(!inCam(h.x,h.z))return maxd;for(let t=.12;t<=maxd;t+=.12){if(!inCam(h.x+d.x*t,h.z+d.z*t))return t-.12}return maxd}
+// 가게 안쪽(문에서 1.4m 이상)에 있으면 카메라는 방 안에만 — 문 밖 차양이 화면을 가리지 않게
+function camMarch(h,d,maxd){const r=curRoom;const ok=(r&&(player.position.x-r.xf)*r.u>1.4)?((x,z)=>x>=r.x0+.3&&x<=r.x1-.3&&z>=r.z0+.3&&z<=r.z1-.3):inCam;if(!ok(h.x,h.z))return maxd;for(let t=.12;t<=maxd;t+=.12){if(!ok(h.x+d.x*t,h.z+d.z*t))return t-.12}return maxd}
 
 /* minimap */
 const mc=$('map').getContext('2d');
@@ -1642,12 +1681,13 @@ R.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.05);const t=clk.elapse
  if(intro>=0){introStep(dt);if(mixer)mixer.update(dt);drawMap();R.render(S,cam);return}
  let ix=0,iz=0;if(started&&!busy){if(keys.KeyW||keys.ArrowUp)iz-=1;if(keys.KeyS||keys.ArrowDown)iz+=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1}
  if(started&&!busy&&joy.a&&Math.hypot(joy.x,joy.y)>.15){ix=joy.x;iz=joy.y}
- const run=keys.ShiftLeft||keys.ShiftRight||(joy.a&&Math.hypot(joy.x,joy.y)>.85);let dx=0,dz=0;
+ if(TOUR.on&&started&&!busy){if(ix||iz)tourStop();else tourStep(dt)}
+ const run=TOUR.on||keys.ShiftLeft||keys.ShiftRight||(joy.a&&Math.hypot(joy.x,joy.y)>.85);let dx=0,dz=0;
  if(ix||iz){target=null;pending=null;const s=Math.sin(yaw),c=Math.cos(yaw);dx=ix*c+iz*s;dz=-ix*s+iz*c}
  else if(target&&(started&&(!busy||doorDir>0))){dx=target.x-player.position.x;dz=target.z-player.position.z;
   if(Math.hypot(dx,dz)<.2){dx=dz=0;const p=pending;target=null;pending=null;if(p&&!busy)p.act()}}
  const len=Math.hypot(dx,dz);let moving=false;
- if(len>0){dx/=len;dz/=len;const sp=(riding?(run?7.5:5.2):run?3.4:1.5)*dt;const nx=player.position.x+dx*sp,nz=player.position.z+dz*sp;
+ if(len>0){dx/=len;dz/=len;const sp=(riding?(run?7.5:5.2):TOUR.on?4.6:run?3.4:1.5)*dt;const nx=player.position.x+dx*sp,nz=player.position.z+dz*sp;
   if(!blocked(nx,player.position.z))player.position.x=nx;if(!blocked(player.position.x,nz))player.position.z=nz;moving=true;
   {const P=player.position;for(const d of DOORS){const dist=(P.x-d.p.x)*d.n.x,lat=P.z-d.p.z,along=dx*d.n.x;
    if(dist>-2.6&&dist<1.6&&Math.abs(lat)<1.25&&Math.abs(along)>.35){
@@ -1660,7 +1700,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.05);const t=clk.elapse
   else{walk.timeScale+=((moving?(run?1.75:1):0)-walk.timeScale)*k}
   if(runA)runA.setEffectiveWeight(runA.getEffectiveWeight()+(tw[2]-runA.getEffectiveWeight())*k);if(skA){const sw=riding?1:0;skA.setEffectiveWeight(skA.getEffectiveWeight()+(sw-skA.getEffectiveWeight())*k);skA.timeScale=riding&&moving?(run?1.3:1):0;if(riding&&!moving)skA.time+=(0-skA.time)*k}}
  if(mixer)mixer.update(dt);kgTick(dt,moving,run);
- curRoom=roomAt(player.position)||null;roomLights();shopTrack();
+ curRoom=roomAt(player.position)||null;roomLights();shopTrack();sndTick();
  // door
  if(doorDir){doorT=Math.min(1,Math.max(0,doorT+Math.sign(doorDir)*dt*(doorDir>1?3:1.2)));hinge.rotation.y=-doorT*1.75;if((doorDir<0&&doorT===0)||(doorDir>0&&doorT===1))doorDir=0}
  for(const o of objs){o.rotation.y=t*.8;o.scale.setScalar(1+Math.sin(t*3)*.04)}
