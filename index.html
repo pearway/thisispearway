@@ -66,7 +66,17 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #seo{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 #openIdx{font:600 12px "IBM Plex Mono";letter-spacing:.14em;background:rgba(7,7,13,.62);color:var(--yel);border:1px solid var(--yel);padding:12px 18px;cursor:pointer;min-height:44px;box-shadow:0 0 14px rgba(255,242,122,.25),inset 0 0 10px rgba(255,242,122,.12);transition:background .15s}
 #openIdx:hover{background:var(--yel);color:var(--ink)}
-#tr{display:flex;gap:8px}#openJump{font:600 12px "IBM Plex Mono";letter-spacing:.14em;background:rgba(7,7,13,.62);color:#fff;border:1px solid rgba(255,255,255,.55);padding:12px 16px;cursor:pointer;min-height:44px;transition:background .15s}
+#tr{display:flex;gap:8px}#openStamp{font:600 12px "IBM Plex Mono";letter-spacing:.1em;background:rgba(7,7,13,.62);color:#fff;border:1px solid rgba(255,255,255,.55);padding:12px 14px;cursor:pointer;min-height:44px}#openStamp b{color:var(--yel)}#openStamp:hover{background:#fff;color:var(--ink)}#openStamp:hover b{color:var(--ink)}#openStamp.full{border-color:var(--yel);color:var(--yel);box-shadow:0 0 14px rgba(255,242,122,.35)}
+#stampc{position:fixed;inset:0;z-index:13;display:none;place-items:center;background:rgba(5,6,15,.88);padding:20px}#stampc.on{display:grid}
+#stampc .sbox{width:min(540px,100%);display:grid;gap:14px;background:#07070d;border:1px solid #3d7bff;box-shadow:0 0 30px rgba(61,123,255,.35);padding:24px;max-height:92vh;overflow:auto}
+#stampc .sdesc{margin:0;color:#cfd6ff;font:14px/1.7 "Noto Sans KR"}
+#sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#sgrid .st{display:grid;justify-items:center;gap:6px;padding:12px 4px;border:1px dashed rgba(255,255,255,.18);color:#8f939e;font:12px "Noto Sans KR";text-align:center;word-break:keep-all}
+#sgrid .st i{width:46px;height:46px;border-radius:50%;border:2px dashed rgba(255,255,255,.25);display:grid;place-items:center;font:600 11px "IBM Plex Mono";font-style:normal}
+#sgrid .st.on{color:#fff;border-style:solid;border-color:rgba(255,255,255,.3)}#sgrid .st.on i{border:3px solid var(--c);color:var(--c);transform:rotate(-12deg);box-shadow:0 0 12px var(--c)}
+#sact{display:grid;gap:10px;justify-items:center;text-align:center}#sstat{color:#cfd6ff;font:13px "Noto Sans KR"}#sstat .err{color:#ff8fd8}
+#scp{border:3px dashed var(--mag);padding:16px 22px;background:#111;width:100%;box-sizing:border-box}#scp code{display:block;font:28px "IBM Plex Mono";color:#fff;letter-spacing:.06em;margin:6px 0}#scp small{display:block;color:#aaa;line-height:1.55}#scp .cpb{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}#scp .cpb .abtn{font-size:15px;padding:11px 16px;min-height:44px;text-decoration:none;display:inline-grid;place-items:center}
+@media(max-width:760px){#openStamp{padding:10px 9px;letter-spacing:.04em}#sgrid{grid-template-columns:repeat(4,1fr);gap:6px}#sgrid .st i{width:38px;height:38px}}#openJump{font:600 12px "IBM Plex Mono";letter-spacing:.14em;background:rgba(7,7,13,.62);color:#fff;border:1px solid rgba(255,255,255,.55);padding:12px 16px;cursor:pointer;min-height:44px;transition:background .15s}
 #openJump:hover,#openJump[aria-expanded=true]{background:#fff;color:var(--ink)}#openJump .k{display:inline-block;font:600 10px "IBM Plex Mono";border:1px solid currentColor;padding:1px 5px;margin-right:8px}
 #jump{top:74px;right:22px;width:236px;pointer-events:auto;background:rgba(7,7,13,.9);border:1px solid rgba(255,255,255,.22);padding:6px;display:none;z-index:30;box-shadow:0 12px 40px rgba(0,0,0,.5)}
 #jump.on{display:grid}#jump button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:40px;cursor:pointer;color:#e9eaee;font:14px "Noto Sans KR"}
@@ -299,7 +309,7 @@ body.cine .hud,body.cine #joy{opacity:0!important;pointer-events:none!important}
 <h2>하는 일</h2><ul><li><a href="/signage">간판·사이니지</a> 디자인부터 제작, 설치까지</li><li><a href="/brand">브랜드 그래픽</a> 로고, 패키지, 포스터, 유니폼</li><li><a href="https://peartype.kr">페어타입파운더리</a> 개성 있는 한글 서체, 무료 배포와 상업용 라이선스</li><li>플로르몽드 금속 꽃 오브제</li><li>디자인 옵스 매장 운영을 돕는 대시보드와 현장 도구</li></ul>
 <h2>작업</h2><ul><li><a href="/woosundam">우선담 사이니지</a> 강남 논현 한우 구이 우선담의 외관 간판, 백릿 벽 글씨, 안내 사인</li><li><a href="/jindaegam">진대감 사이니지</a> 차돌삼합 진대감의 외관 사인, 돌출 간판, 주차장·룸·유리문 안내</li><li><a href="/darak">미니창고 다락 사이니지</a> 셀프스토리지 다락의 외관 사인, 유도 사인, 박스 패키지</li><li><a href="/chickenfarmers">치킨파머스 사이니지</a> 치킨파머스 매장 전경, 라운드 돌출 사인, 입간판, 엠블럼</li><li><a href="/bbyeoguijib">뼈구이집 사이니지</a> 뼈구이집 외관 사인, 실내 사이니지, 포렴, 유도 사인</li><li><a href="/alldaycrepe">올데이크레페 사이니지</a> 올데이크레페 라운드 돌출 사인, 입간판, 실내 사인</li><li><a href="/samdungine">삼둥이네 푸줏간 브랜드</a> 한우 정육점 삼둥이네 푸줏간 로고, 명함, 패키지, 매장 간판</li><li><a href="/woosundam-graphic">우선담 브랜드 그래픽</a> 아치형 워드마크, 포스터 시리즈, 패키지, 유니폼</li><li><a href="/chickenfarmers-graphic">치킨파머스 브랜드 그래픽</a> 로고, 엠블럼, 마스코트, 패키지</li><li><a href="/bbyeoguijib-graphic">뼈구이집 브랜드 그래픽</a> 붓글씨 로고, 메뉴판, 패키지, 유니폼</li><li><a href="/alldaycrepe-graphic">올데이크레페 브랜드 그래픽</a> 로고, 포스터, 포장지, 컵 슬리브, 유니폼</li><li><a href="/studioaiwa-graphic">스튜디오 아이와 브랜드 그래픽</a> 로고, 패키지, 브로슈어, 쇼핑백, 전시 부스</li></ul>
 <p><a href="/about">소개</a> · 문의 <a href="mailto:ppearwayy@gmail.com">ppearwayy@gmail.com</a> · <a href="https://instagram.com/thisispearway">인스타그램</a></p></section>
-<div class="hud" id="tr"><button id="openJump" aria-expanded="false" aria-controls="jump"><span class="k">G</span>바로가기</button><button id="openIdx"><span class="k">TAB</span>아카이브</button></div>
+<div class="hud" id="tr"><button id="openStamp" aria-controls="stampc">도장 <b id="stn">0/8</b></button><button id="openJump" aria-expanded="false" aria-controls="jump"><span class="k">G</span>바로가기</button><button id="openIdx"><span class="k">TAB</span>아카이브</button></div>
 <div class="hud" id="jump" role="menu" aria-label="가게 바로가기"></div>
 <div class="hud" id="mapwrap"><canvas id="map" width="360" height="360"></canvas><span class="n">N</span><span class="zn" id="zone"></span></div>
 <div class="hud" id="banner"><div class="mono" id="bsec"></div><div class="ransom" id="btitle"></div></div>
@@ -348,6 +358,13 @@ body.cine .hud,body.cine #joy{opacity:0!important;pointer-events:none!important}
   <div class="mono" id="inqstat"></div>
   <div class="gbb"><button type="submit" class="abtn">보내기</button><a class="nb" id="inqmail" href="mailto:ppearwayy@gmail.com">메일로 보내기</a><button type="button" class="nb" id="inqclose">닫기</button></div>
 </form></div>
+<div id="stampc" role="dialog" aria-modal="true" aria-label="가게 도장판"><div class="sbox">
+  <div class="mono" style="color:#8fa6ff">STAMP TOUR · 가게 도장판</div><h2 class="ransom"><span class="gl">가게 8곳 도장 모으기</span></h2>
+  <p class="sdesc">가게 안에 들어가면 도장이 찍혀요. 8곳을 모두 들르면 페어타입 폰트 할인 쿠폰(500원)을 드려요.</p>
+  <div id="sgrid"></div>
+  <div id="sact"><button class="abtn" id="sget" hidden>쿠폰 받기</button><div id="scp" hidden><div class="mono" style="color:#ffd400">PEARTYPE 폰트 할인 쿠폰 · 500원</div><code id="scode"></code><small id="smsg"></small><div class="cpb"><button class="abtn alt" id="scopy">코드 복사</button><a class="abtn alt" href="https://peartype.kr/?buy=use" target="_blank" rel="noopener">페어타입에서 쓰기</a></div></div><small id="sstat"></small></div>
+  <div class="gbb"><button type="button" class="nb" id="sclose">닫기</button></div>
+</div></div>
 <div id="gbf" role="dialog" aria-modal="true" aria-label="방명록"><form id="gbform">
   <div class="mono" style="color:var(--mag)">GUESTBOOK · 방명록</div><h2 class="ransom"><span class="gl">한 줄 남기고 가세요</span></h2>
   <label>이름 (선택)<input id="gbname" maxlength="12" autocomplete="off" placeholder="익명"></label>
@@ -822,7 +839,7 @@ function roomTextCv(cv,S_,vin,VW,VH){const PX=330;cv.width=Math.round(VW*PX);cv.
 /* ---- 작품 걸기(공통) ---- */
 // 방문 기록(GA): 가게 입장·체류 초·작품 열람·바로가기·문의
 function ga(ev,p){try{if(typeof gtag==='function')gtag('event',ev,Object.assign({transport_type:'beacon'},p||{}))}catch(e){}}
-let trRoom=null,trT=0;function shopTrack(){const k=curRoom?curRoom.k:null;if(k===trRoom)return;const now=performance.now();if(trRoom){const sec=Math.round((now-trT)/1000);if(sec>=2)ga('shop_dwell',{shop:trRoom,value:sec})}trRoom=k;trT=now;if(k)ga('shop_enter',{shop:k})}
+let trRoom=null,trT=0;function shopTrack(){const k=curRoom?curRoom.k:null;if(k===trRoom)return;const now=performance.now();if(trRoom){const sec=Math.round((now-trT)/1000);if(sec>=2)ga('shop_dwell',{shop:trRoom,value:sec})}trRoom=k;trT=now;if(k){ga('shop_enter',{shop:k});if(typeof stamp==='function')stamp(k)}}
 addEventListener('pagehide',()=>{if(trRoom){const sec=Math.round((performance.now()-trT)/1000);if(sec>=2)ga('shop_dwell',{shop:trRoom,value:sec})}});
 let HW_LAZY=false;const LAZY=[];let lazyBusy=0;
 // 가게 안 작품 사진은 입장 후 가까운 가게부터 차례로 받음(첫 로딩 단축)
@@ -1315,7 +1332,7 @@ function toggleRide(){if(!scooter)return;if(riding){riding=false;player.position
 const player=new THREE.Group();player.position.set(0,28,5);player.rotation.y=Math.PI;S.add(player);
 let mixer=null,walk=null;const fallback=new THREE.Mesh(new THREE.CapsuleGeometry(.28,1.1,6,12),new THREE.MeshStandardMaterial({color:'#0d0d0d',roughness:.4}));
 fallback.position.y=.85;fallback.castShadow=true;
-let charReady=false;let entered=false;function done(){if(!(charReady&&imgDone===WORKS.length)||entered)return;entered=true;setTimeout(pumpGQ,300);setTimeout(lazyPump,120);$('lt').textContent='100%';$('bar').firstChild.style.width='100%';setTimeout(()=>{$('load').classList.add('gone');intro=0},350)}
+let charReady=false;let entered=false;function done(){if(!(charReady&&imgDone===WORKS.length)||entered)return;entered=true;setTimeout(pumpGQ,300);setTimeout(lazyPump,120);setTimeout(()=>{if(typeof stTok==='function'&&STP.v.size<8)stTok()},4000);$('lt').textContent='100%';$('bar').firstChild.style.width='100%';setTimeout(()=>{$('load').classList.add('gone');intro=0},350)}
 async function getChar(onp,url='char.fbx'){const r=await fetch(url);if(!r.ok)throw 0;const total=+r.headers.get('content-length')||3189727;const rd=r.body.getReader();const parts=[];let got=0;
  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp({loaded:got,total})}
  return await new Blob(parts).arrayBuffer()}
@@ -1421,7 +1438,31 @@ $('jump').onclick=e=>{const b=e.target.closest('button');if(!b)return;jumpTo(b.d
 addEventListener('pointerdown',e=>{if(!e.target.closest('#jump,#openJump'))jumpMenu(false)});
 function jumpTo(k){ga('jump',{shop:k});target=null;pending=null;if(k==='ab'){player.position.set(0,0,5);yaw=baseYaw=0}else{const d=DOORS.find(q=>q.k===k);if(!d)return;player.position.set(d.p.x+d.n.x*2.6,0,d.p.z+d.n.z*2.6);yaw=baseYaw=Math.atan2(d.n.x,d.n.z)}
  camSnap=true;const j=JUMP.find(q=>q[0]===k);toast('바로가기',j[1]+' '+j[2])}
-addEventListener('keydown',e=>{if(e.code==='KeyG'&&started&&!busy&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){jumpMenu(!$('jump').classList.contains('on'))}else if(e.code==='Escape')jumpMenu(false)});
+addEventListener('keydown',e=>{if(e.code==='KeyG'&&started&&!busy&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){jumpMenu(!$('jump').classList.contains('on'))}else if(e.code==='Escape'){jumpMenu(false);if($('stampc').classList.contains('on'))closeStamp()}});
+// 스탬프 투어 — 가게 입장 시 도장, 8곳 완성하면 쿠폰(coupon-issue kind:'stamp')
+const STK=['cf','dl','fm','wo','pt','sg','do','gr'];
+const STP={v:new Set(),tok:null,t:0,timer:null};try{const o=JSON.parse(localStorage.getItem('pw_stamp')||'null');if(o&&Array.isArray(o.v))o.v.forEach(k=>STK.includes(k)&&STP.v.add(k));const tk=JSON.parse(localStorage.getItem('pw_stok')||'null');if(tk&&tk.tok&&Date.now()-tk.t<1.8*3600e3){STP.tok=tk.tok;STP.t=tk.t}}catch(e){}
+function stSave(){try{localStorage.setItem('pw_stamp',JSON.stringify({v:[...STP.v]}))}catch(e){}}
+function stTok(){if(STP.tok&&Date.now()-STP.t<1.8*3600e3)return Promise.resolve(STP.tok);return fetch(PWAPI+'/coupon-issue',{method:'POST',headers:PWH,body:JSON.stringify({action:'start',device:pwVid()})}).then(r=>r.json()).then(d=>{if(d&&d.token){STP.tok=d.token;STP.t=Date.now();try{localStorage.setItem('pw_stok',JSON.stringify({tok:STP.tok,t:STP.t}))}catch(e){}}return STP.tok}).catch(()=>null)}
+function stHud(){const n=STP.v.size;$('stn').textContent=n+'/8';$('openStamp').classList.toggle('full',n>=8)}
+function stDraw(){$('sgrid').innerHTML=STK.map(k=>{const on=STP.v.has(k);return`<div class="st${on?' on':''}" style="--c:${SEC[k].c}"><i>${on?SEC[k].n:'··'}</i>${SEC[k].ko}</div>`}).join('');
+ const full=STP.v.size>=8,sv=cpSaved();$('sget').hidden=!full||!!(sv&&sv.code&&STP.got);$('scp').hidden=!(STP.got&&sv&&sv.code);if(STP.got&&sv)stShowCp(sv);if(!full)$('sstat').textContent=(8-STP.v.size)+'곳 남았어요. 바로가기(G)로 가게 앞까지 갈 수 있어요.';else if(!STP.got&&!$('sstat').dataset.busy)$('sstat').textContent='도장판을 다 채웠어요!'}
+function stShowCp(c,note){$('scp').hidden=false;$('sget').hidden=true;$('scode').textContent=c.code;const d=c.expires_at?new Date(c.expires_at):null;
+ $('smsg').innerHTML=(note?`<span class="err">${note}</span><br>`:'')+'peartype.kr 사용 라이선스 결제 때 쿠폰 칸에 입력하면 500원 할인돼요'+(d?` · ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}까지`:'');
+ $('scopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(c.code).then(()=>$('scopy').textContent='복사됨',()=>$('scopy').textContent='코드를 길게 눌러 복사')}}
+function openStamp(){busy=true;stDraw();$('stampc').classList.add('on');$('sclose').focus()}
+function closeStamp(){$('stampc').classList.remove('on');busy=false}
+$('openStamp').onclick=openStamp;$('sclose').onclick=closeStamp;$('stampc').onclick=e=>{if(e.target.id==='stampc')closeStamp()};
+function stamp(k){if(!STK.includes(k)||STP.v.has(k))return;STP.v.add(k);stSave();stHud();ga('stamp',{shop:k,count:STP.v.size});toast('도장 '+STP.v.size+'/8',SEC[k].ko);if(STP.v.size>=8){ga('stamp_full');setTimeout(openStamp,900)}}
+function stClaim(){const b=$('sget');b.disabled=true;b.textContent='발급 중…';$('sstat').dataset.busy=1;$('sstat').textContent='';
+ stTok().then(tok=>fetch(PWAPI+'/coupon-issue',{method:'POST',headers:PWH,body:JSON.stringify({kind:'stamp',device:pwVid(),token:tok||'',shops:[...STP.v]})}).then(r=>r.json().then(d=>({ok:r.ok,st:r.status,d}))))
+ .then(({ok,st,d})=>{delete $('sstat').dataset.busy;b.disabled=false;b.textContent='쿠폰 받기';
+  if(ok&&d.code){try{localStorage.setItem('pw_coupon',JSON.stringify(d))}catch(e){}STP.got=1;stShowCp(d);$('sstat').textContent='';ga('stamp_coupon');return}
+  if(d.retry){STP.tok=null;stTok()}
+  if(d.wait||d.retry){let w=d.wait||61;b.hidden=true;clearInterval(STP.timer);const tick=()=>{$('sstat').textContent=`도장판 확인 중이에요. ${w}초 뒤에 자동으로 받아요.`;if(--w<0){clearInterval(STP.timer);b.hidden=false;stClaim()}};tick();STP.timer=setInterval(tick,1000);return}
+  const sv=cpSaved();if(st===429&&sv&&sv.code){STP.got=1;stShowCp(sv,d.err)}else{$('sstat').innerHTML=`<span class="err">${d.err||'발급하지 못했어요.'}</span>`;if(st===429)b.hidden=true}})
+ .catch(()=>{delete $('sstat').dataset.busy;b.disabled=false;b.textContent='다시 시도';$('sstat').innerHTML='<span class="err">네트워크 문제로 발급하지 못했어요. 잠시 후 다시 눌러주세요.</span>'})}
+$('sget').onclick=stClaim;stHud();
 $('openIdx').onclick=()=>{$('ig').innerHTML=['ab','cf','dl','fm','wo','sg','gr','pt','do'].map(k=>`<div><h3>${PROJ[k].c}</h3></div><div class="grid">`+WORKS.map((w,i)=>w.k===k?`<figure data-i="${i}"><img src="${SRC(w)}" alt="${w.c}" loading="lazy"><figcaption>${w.c}</figcaption></figure>`:'').join('')+'</div>').join('');$('idx').classList.add('on')};
 $('ig').onclick=e=>{const f=e.target.closest('figure');if(f){$('idx').classList.remove('on');openPanel(+f.dataset.i)}};
 $('closeIdx').onclick=()=>$('idx').classList.remove('on');
