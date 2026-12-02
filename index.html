@@ -1444,6 +1444,10 @@ function enterDoor(){qMark('door');busy=true;doorDir=3;target=null;pending=null;
 $('back').onclick=()=>{$('gate').classList.remove('on','fb');doorDir=-1;target=null;pending=null;player.position.set(0,0,ZB+3);yaw=baseYaw=0;setTimeout(()=>busy=false,400)};
 if(ENX){const skip=n=>n.closest&&n.closest('#seo,#gbwall,.nolang');const tr=n=>{if(n.nodeType===3){const v=n.nodeValue,t=T(v);if(t!==v)n.nodeValue=t}else if(n.nodeType===1&&!skip(n)){for(const a of ['aria-label','placeholder','title','alt']){const v=n.getAttribute(a);if(v){const t=T(v);if(t!==v)n.setAttribute(a,t)}}n.childNodes.forEach(tr)}};
  tr(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')tr(m.target);else if(m.type==='attributes')tr(m.target);else m.addedNodes.forEach(tr)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});document.title='PEARWAY · A design portfolio you walk into'}
+// 가게마다 브랜드 소품 하나 — 방 가운데쯤, 문에서 들어오는 길 반대편(작품 안 가리게)
+[['cf','r_cf',1.0,.5],['dl','r_dl',1.35,.5],['pt','r_pt',1.15,.5],['sg','r_sg',1.55,.55],['gr','r_gr',1.05,.5]].forEach(([k,n,h,f])=>{const r=ROOMS[k],d=DOORS.find(q=>q.k===k);if(!r||!d)return;
+ const sd=Math.sign(d.p.z-r.zc)||1,x=r.xf+r.u*r.RD*f,z=r.zc-sd*Math.min(1.5,r.RW/2-2.2),th=-r.u*Math.PI/2+sd*.45;prop(n,'h',h,x,z,th,.3,true)});
+{const r=ROOMS.do;if(r)prop('r_do','h',1.35,r.xf+r.u*(r.RD-.55),r.z0+.6,Math.PI/2*-r.u-.5,.3,true)}
 // 가게 바로가기 — 가게 문 앞으로 옮겨 서서 문을 바라봄
 const JUMP=[['ab','00','로비','#ffffff'],...['cf','dl','fm','wo','pt','sg','do','gr'].map(k=>[k,SEC[k].n,SEC[k].ko,SEC[k].c])].sort((a,b)=>a[1]-b[1]);
 $('jump').innerHTML='<button role="menuitem" data-k="tour" class="tour"><span class="no">▶</span>자동 둘러보기 <small>약 1분 반</small></button>'+JUMP.map(([k,n,ko,c])=>`<button role="menuitem" data-k="${k}"><span class="no">${n}</span><span class="dot" style="background:${c}"></span>${ko}</button>`).join('')+`<button role="menuitem" data-k="lang" class="lang" lang="${EN?'ko':'en'}"><span class="no">${EN?'KO':'EN'}</span>${EN?'한국어로 보기':'English'}</button>`;
