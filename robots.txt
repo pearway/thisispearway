@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /flormonde/
 
-Sitemap: https://www.pearway.kr/sitemap.xml
+Sitemap: https://pearway.kr/sitemap.xml
