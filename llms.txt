@@ -7,9 +7,9 @@
 - 한글 서체: https://peartype.kr
 
 ## 분야
-- [간판·사이니지](https://pearway.kr/signage): 파사드, 돌출간판, 백릿, 웨이파인딩. 디자인부터 제작, 설치까지
-- [브랜드 그래픽](https://pearway.kr/brand): 로고, 엠블럼, 마스코트, 패키지, 포스터, 유니폼
-- [소개](https://pearway.kr/about)
+- [간판·사이니지](https://pearway.kr/?go=sg): 파사드, 돌출간판, 백릿, 웨이파인딩. 디자인부터 제작, 설치까지
+- [브랜드 그래픽](https://pearway.kr/?go=gr): 로고, 엠블럼, 마스코트, 패키지, 포스터, 유니폼
+- [소개](https://pearway.kr/)
 
 ## 작업
 - [우선담 사이니지](https://pearway.kr/woosundam): 강남 논현 한우 구이 우선담의 외관 간판, 백릿 벽 글씨, 안내 사인

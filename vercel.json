@@ -1,12 +1,36 @@
 {
   "cleanUrls": true,
   "redirects": [
-    { "source": "/flormonde", "destination": "/flormonde/", "permanent": false },
-    { "source": "/ggoji", "destination": "/flormonde/", "permanent": false }
+    {
+      "source": "/flormonde",
+      "destination": "/flormonde/",
+      "permanent": false
+    },
+    {
+      "source": "/ggoji",
+      "destination": "/flormonde/",
+      "permanent": false
+    },
+    {
+      "source": "/about",
+      "destination": "/?go=ab",
+      "permanent": true
+    },
+    {
+      "source": "/signage",
+      "destination": "/?go=sg",
+      "permanent": true
+    },
+    {
+      "source": "/brand",
+      "destination": "/?go=gr",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/brand", "destination": "/brand.html" },
-    { "source": "/signage", "destination": "/signage.html" },
-    { "source": "/admin", "destination": "/admin.html" }
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    }
   ]
 }
