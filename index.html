@@ -881,7 +881,7 @@ addEventListener('pagehide',()=>{if(trRoom){const sec=Math.round((performance.no
 let HW_LAZY=false;const LAZY=[];let lazyBusy=0;
 // 가게 안 작품 사진은 입장 후 가까운 가게부터 차례로 받음(첫 로딩 단축)
 function lazyPump(){while(lazyBusy<2&&LAZY.length){const P_=player.position;LAZY.sort((a,b)=>Math.hypot(a.x-P_.x,a.z-P_.z)-Math.hypot(b.x-P_.x,b.z-P_.z));const it=LAZY.shift();lazyBusy++;
-  TL0.load(it.src,t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const m=it.m;m.map=t;m.emissiveMap=t;m.color.set('#ffffff');m.emissive.set('#ffffff');m.needsUpdate=true;lazyBusy--;lazyPump()},undefined,()=>{lazyBusy--;lazyPump()})}}
+  TL0.load(it.src,t=>{const put=()=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const m=it.m;m.map=t;m.emissiveMap=t;m.color.set('#ffffff');m.emissive.set('#ffffff');m.needsUpdate=true;lazyBusy--;lazyPump()};(t.image&&t.image.decode?t.image.decode().catch(()=>{}):Promise.resolve()).then(put)},undefined,()=>{lazyBusy--;lazyPump()})}}
 function hangWork(w,i,P){const n=new THREE.Vector3(Math.sin(P.ry),0,Math.cos(P.ry)),t=new THREE.Vector3(Math.cos(P.ry),0,-Math.sin(P.ry)),ceil=P.ceil||4.72;
  if(w.vin&&P.panel){imgDone++;const VW=P.vw,VH=P.vh;const cv=document.createElement('canvas');const draw=()=>roomTextCv(cv,P.panel,w.vin,VW,VH,P.ink,P.ink2);draw();LBL.push([cv,draw]);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(VW,VH),new THREE.MeshBasicMaterial({map:tex(cv),transparent:true,depthWrite:false}));m.position.set(P.x+n.x*.012,P.y,P.z+n.z*.012);m.rotation.y=P.ry;S.add(m);
@@ -1716,11 +1716,20 @@ function resize(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/
 addEventListener('resize',resize);resize();
 function zoneName(p){const rm=roomAt(p);if(rm)return SEC[rm.k].n+'|'+SEC[rm.k].ko;if(p.x>W-.1)return p.x<BX0?'06|샛길':'07|뒷골목';if(p.z>-2)return'00|로비';if(p.z>ZB+16)return'09|페어웨이 거리';return'05|페어타입파운더리'}
 let lastZone='',lastNear=null;
+// 점조명 풀: 거리 곳곳 조명(19개)을 모든 픽셀이 매번 계산하면 무거움 → 실제 조명은 6개만 두고 캐릭터 가까운 조명 값을 매 프레임 옮겨 담음(멀어지는 조명은 서서히 꺼짐, 조명 개수가 안 바뀌어 셰이더 재컴파일 없음)
+const LP={v:[],pool:[],K:6,scanT:0,wp:new THREE.Vector3()};
+for(let i=0;i<LP.K;i++){const l=new THREE.PointLight('#ffffff',0,1,2);l.userData.lpPool=1;l.position.set(0,-60,0);S.add(l);LP.pool.push(l)}
+function lpScan(){S.traverse(o=>{if(o.isPointLight&&!o.userData.lpPool&&!o.userData.lpV){o.userData.lpV=1;o.userData.wp=new THREE.Vector3();o.visible=false;LP.v.push(o)}})}
+function lpTick(dt){LP.scanT-=dt;if(LP.scanT<=0){LP.scanT=2;lpScan()}
+ const P=player.position,list=[];
+ for(const v of LP.v){if(!(v.intensity>0))continue;v.getWorldPosition(v.userData.wp);const w=v.userData.wp;v.userData.sc=Math.hypot(w.x-P.x,w.y-1.4,w.z-P.z)-(v.distance||20);list.push(v)}
+ list.sort((a,b)=>a.userData.sc-b.userData.sc);const edge=list.length>LP.K?list[LP.K].userData.sc:Infinity;
+ for(let i=0;i<LP.K;i++){const l=LP.pool[i],v=list[i];if(!v){l.intensity=0;continue}const f=Math.min(1,Math.max(0,(edge-v.userData.sc)/3));l.position.copy(v.userData.wp);l.color.copy(v.color);l.intensity=v.intensity*f;l.distance=v.distance;l.decay=v.decay}}
 R.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.05);const t=clk.elapsedTime;if(started&&intro<0){perfTick(dt);zvTick(dt)}cullTick(dt);MAPF=(MAPF+1)%2;
  if(started&&!busy){if(mouseIn){if(mouseX<.06)baseYaw+=dt*1.8*(1-mouseX/.06);if(mouseX>.94)baseYaw-=dt*1.8*((mouseX-.94)/.06)}
   const ty=baseYaw-(mouseIn?(mouseX-.5)*2.4:0);let dd=ty-yaw;yaw+=dd*(1-Math.exp(-dt*7));const my=mouseIn?Math.max(-.5,Math.min(.5,mouseY-.5)):0;const pT=Math.max(-.06,Math.min(.85,basePitch+my*.9));pitch+=(pT-pitch)*(1-Math.exp(-dt*6));const lu=Math.max(0,-my)*2.6;lookUp+=(lu-lookUp)*(1-Math.exp(-dt*6))}
  if(AR.on){aTick();return}
- if(intro>=0){introStep(dt);if(mixer)mixer.update(dt);drawMap();R.render(S,cam);return}
+ if(intro>=0){introStep(dt);if(mixer)mixer.update(dt);drawMap();lpTick(dt);R.render(S,cam);return}
  let ix=0,iz=0;if(started&&!busy){if(keys.KeyW||keys.ArrowUp)iz-=1;if(keys.KeyS||keys.ArrowDown)iz+=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1}
  if(started&&!busy&&joy.a&&Math.hypot(joy.x,joy.y)>.15){ix=joy.x;iz=joy.y}
  if(TOUR.on&&started&&!busy){if(ix||iz)tourStop();else tourStep(dt)}
@@ -1760,7 +1769,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.05);const t=clk.elapse
  near=null;if(started&&!busy){let best=1e9;for(const it of inter){const d=Math.hypot(it.pos.x-player.position.x,it.pos.z-player.position.z);if(d<it.r&&d<best){best=d;near=it}}}
  if(near!==lastNear){lastNear=near;{const w=near&&near.wi!==undefined?WORKS[near.wi]:near&&near.card?near.card:null;$('nimg').style.display=w?'block':'none';$('nproj').textContent=w?(w.proj||PROJ[w.k].t)+(near.card?'':' · '+w.c):'';if(w)$('nimg').src=w.src?w.src:SRC(w)}$('prompt').style.display=near?'block':'none';if(near){$('ptxt').textContent=near.txt;const pr=$('prompt');pr.classList.remove('pop');void pr.offsetWidth;pr.classList.add('pop')}}
  const z=zoneName(player.position);if(z!==lastZone){const first=!lastZone;lastZone=z;const [a,b]=z.split('|');$('zone').textContent=b;if(started&&!first)banner(a,b)}
- if(!MAPF)drawMap();R.render(S,cam)});
+ if(!MAPF)drawMap();lpTick(dt);R.render(S,cam)});
 }
 </script>
 </body>
