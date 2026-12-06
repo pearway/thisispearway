@@ -1547,9 +1547,9 @@ function sndInit(){if(SND.ctx||!SND.on||!entered)return;let C;try{C=new (window.
  // 바깥 소리 버스: 실내에 들어가면 이 버스만 먹먹해짐
  const OLP=C.createBiquadFilter();OLP.type='lowpass';OLP.frequency.value=12000;const OUT=C.createGain();OUT.connect(OLP);OLP.connect(M);SND.OLP=OLP;SND.OUT=OUT;
  const FX=C.createGain();FX.connect(M);SND.FX=FX;
- const rHP=C.createBiquadFilter();rHP.type='highpass';rHP.frequency.value=500;const rLP=C.createBiquadFilter();rLP.type='lowpass';rLP.frequency.value=5200;const rG=C.createGain();rG.gain.value=.45;src().connect(rHP);rHP.connect(rLP);rLP.connect(rG);rG.connect(OUT);SND.rG=rG;
- const tLP=C.createBiquadFilter();tLP.type='lowpass';tLP.frequency.value=160;const tG=C.createGain();tG.gain.value=.45;const lfo=C.createOscillator(),lg=C.createGain();lfo.frequency.value=.045;lg.gain.value=.35;lfo.connect(lg);lg.connect(tG.gain);lfo.start();src().connect(tLP);tLP.connect(tG);tG.connect(OUT);SND.tG=tG;
- const hG=C.createGain();hG.gain.value=.012;[100,200,300].forEach((f,i)=>{const o=C.createOscillator();o.frequency.value=f;const g=C.createGain();g.gain.value=[1,.5,.2][i];o.connect(g);g.connect(hG);o.start()});hG.connect(M);SND.hG=hG;
+ const rHP=C.createBiquadFilter();rHP.type='highpass';rHP.frequency.value=500;const rLP=C.createBiquadFilter();rLP.type='lowpass';rLP.frequency.value=5200;const rG=C.createGain();rG.gain.value=.2;src().connect(rHP);rHP.connect(rLP);rLP.connect(rG);rG.connect(OUT);SND.rG=rG;
+ const tLP=C.createBiquadFilter();tLP.type='lowpass';tLP.frequency.value=160;const tG=C.createGain();tG.gain.value=.28;const lfo=C.createOscillator(),lg=C.createGain();lfo.frequency.value=.045;lg.gain.value=.22;lfo.connect(lg);lg.connect(tG.gain);lfo.start();src().connect(tLP);tLP.connect(tG);tG.connect(OUT);SND.tG=tG;
+ const hG=C.createGain();hG.gain.value=0;[100,200,300].forEach((f,i)=>{const o=C.createOscillator();o.frequency.value=f;const g=C.createGain();g.gain.value=[1,.5,.2][i];o.connect(g);g.connect(hG);o.start()});hG.connect(M);SND.hG=hG;
  // 스케이트보드 바퀴 구르는 소리(속도에 따라 커지고 높아짐)
  const sk=C.createBufferSource();sk.buffer=wb;sk.loop=true;sk.start(0,Math.random());const skLP=C.createBiquadFilter();skLP.type='lowpass';skLP.frequency.value=400;const skBP=C.createBiquadFilter();skBP.type='bandpass';skBP.frequency.value=130;skBP.Q.value=1.5;const skG=C.createGain();skG.gain.value=0;sk.connect(skLP);sk.connect(skBP);skLP.connect(skG);skBP.connect(skG);skG.connect(FX);SND.skG=skG;SND.skLP=skLP;
  const t0=C.currentTime;SND.nx={car:t0+rnd(3,7),gust:t0+rnd(6,12),drip:t0+1,th:t0+rnd(40,90),zap:t0+rnd(5,10),rain:t0+3,bike:t0+rnd(30,60)};
@@ -1584,10 +1584,10 @@ function sGust(){const C=SND.ctx,t=C.currentTime,D=rnd(3,6.5),s_=C.createBufferS
 function sDrip(){const C=SND.ctx,t=C.currentTime,o=C.createOscillator(),f=rnd(1100,2700);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+.05);const g=C.createGain();sEnv(g,t,rnd(.02,.055),.002,.09);sChain(o,g,sPan(rnd(-.75,.75)),SND.OUT);o.start(t);o.stop(t+.15)}
 function sThunder(){const C=SND.ctx,t=C.currentTime,D=rnd(4,7),s_=C.createBufferSource();s_.buffer=SND.pink;s_.loop=true;s_.start(t,Math.random());s_.stop(t+D+.1);
  const lp=sFilt('lowpass',150);lp.frequency.linearRampToValueAtTime(70,t+D);const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.08);g.gain.linearRampToValueAtTime(.35,t+.4);g.gain.linearRampToValueAtTime(rnd(.9,1.3),t+1.1);g.gain.exponentialRampToValueAtTime(.0001,t+D);sChain(s_,lp,g,SND.OUT)}
-function sZap(){const C=SND.ctx,t=C.currentTime,k=2+Math.floor(Math.random()*5),p=sPan(rnd(-.5,.5));p.connect(SND.OUT);for(let i=0;i<k;i++){const tt=t+i*rnd(.03,.09),hp=sFilt('highpass',1800),g=C.createGain();sNz(tt,.03,hp);sChain(hp,g,p);sEnv(g,tt,rnd(.03,.07),.001,.02)}SND.hG.gain.setValueAtTime(.002,t);SND.hG.gain.setTargetAtTime(curRoom?.004:.012,t+k*.06,.08)}
+function sZap(){const C=SND.ctx,t=C.currentTime,k=2+Math.floor(Math.random()*5),p=sPan(rnd(-.5,.5));p.connect(SND.OUT);for(let i=0;i<k;i++){const tt=t+i*rnd(.03,.09),hp=sFilt('highpass',1800),g=C.createGain();sNz(tt,.03,hp);sChain(hp,g,p);sEnv(g,tt,rnd(.03,.07),.001,.02)}SND.hG.gain.setValueAtTime(curRoom?0:.01,t);SND.hG.gain.setTargetAtTime(0,t+k*.06,.06)}
 function sBell(){const C=SND.ctx,t=C.currentTime,p=sPan(rnd(-.8,.8));p.connect(SND.OUT);[0,.16].forEach(dl=>[2350,3530].forEach((f,j)=>{const o=C.createOscillator(),g=C.createGain();o.frequency.value=f;sEnv(g,t+dl,j?.012:.025,.002,.8);sChain(o,g,p);o.start(t+dl);o.stop(t+dl+.9)}))}
 function sndTick(dt){const C=SND.ctx;if(!C)return;const t=C.currentTime,inn=!!curRoom,key=inn+'|'+busy+'|'+SND.on;
- if(key!==SND.key){SND.key=key;SND.OLP.frequency.setTargetAtTime(inn?600:12000,t,.25);SND.OUT.gain.setTargetAtTime(inn?.6:1,t,.3);SND.hG.gain.setTargetAtTime(inn?.004:.012,t,.4);SND.M.gain.setTargetAtTime(!SND.on?0:busy?.18:.55,t,.3)}
+ if(key!==SND.key){SND.key=key;SND.OLP.frequency.setTargetAtTime(inn?600:12000,t,.25);SND.OUT.gain.setTargetAtTime(inn?.6:1,t,.3);SND.hG.gain.setTargetAtTime(0,t,.4);SND.M.gain.setTargetAtTime(!SND.on?0:busy?.18:.55,t,.3)}
  const P=player.position,L=SND.lp||(SND.lp={x:P.x,z:P.z});let d=Math.hypot(P.x-L.x,P.z-L.z);L.x=P.x;L.z=P.z;if(d>2)d=0;
  if(!SND.on||C.state!=='running'||!started)return;
  const sp=dt>0?d/dt:0;SND.skG.gain.setTargetAtTime(riding&&sp>.3&&!busy?Math.min(.3,.06+sp*.035):0,t,.08);SND.skLP.frequency.setTargetAtTime(300+sp*120,t,.1);
@@ -1596,7 +1596,7 @@ function sndTick(dt){const C=SND.ctx;if(!C)return;const t=C.currentTime,inn=!!cu
  else if((SND.idle=(SND.idle||0)+dt)>.25)SND.st=.5;
  const N=SND.nx;if(t>N.car){N.car=t+rnd(6,16);sCar()}if(t>N.gust){N.gust=t+rnd(10,26);sGust()}if(t>N.drip){N.drip=t+rnd(.4,2.8);if(!inn)sDrip()}
  if(t>N.th){N.th=t+rnd(70,150);sThunder()}if(t>N.zap){N.zap=t+rnd(6,16);if(!inn)sZap()}if(t>N.bike){N.bike=t+rnd(40,90);if(!inn)sBell()}
- if(t>N.rain){N.rain=t+rnd(5,10);SND.rG.gain.setTargetAtTime(rnd(.28,.62),t,2.5)}}
+ if(t>N.rain){N.rain=t+rnd(8,20);SND.rG.gain.setTargetAtTime(Math.random()<.45?rnd(.02,.08):rnd(.18,.45),t,4)}}
 function chime(){const C=SND.ctx;if(!C||!SND.on)return;const t=C.currentTime;[[1318.5,0],[1760,.13]].forEach(([f,dl])=>{const o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+dl);g.gain.linearRampToValueAtTime(.09,t+dl+.01);g.gain.exponentialRampToValueAtTime(.0005,t+dl+1.4);o.connect(g);g.connect(C.destination);o.start(t+dl);o.stop(t+dl+1.5)})}
 $('sndb').onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('pw_snd',SND.on?'1':'0')}catch(e){}sndBtn();if(SND.on){sndInit();SND.ctx&&SND.ctx.resume()}ga('sound',{on:SND.on})};sndBtn();
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{sndInit();if(SND.ctx&&SND.ctx.state==='suspended'&&!document.hidden)SND.ctx.resume()},{passive:true}));
