@@ -1362,8 +1362,8 @@ const PBX=0,PBZ=-34;
 function nearScooter(){return scooter&&!riding&&Math.hypot(scooter.position.x-player.position.x,scooter.position.z-player.position.z)<1.6}
 const scIt={pos:SCP,r:1.6,txt:'스케이트보드 타기 (F)',act:()=>toggleRide()};inter.push(scIt);
 function toggleRide(){if(!scooter)return;if(riding){riding=false;player.position.y=0;S.attach(scooter);scooter.position.set(player.position.x+Math.sin(player.rotation.y+1.6)*.55,0,player.position.z+Math.cos(player.rotation.y+1.6)*.55);scooter.position.y=0;
-  scIt.pos.copy(scooter.position);inter.includes(scIt)||inter.push(scIt);$('ride').classList.remove('on');toast('SKATE','보드에서 내렸어요');return}
- if(!nearScooter())return;riding=true;inter.splice(inter.indexOf(scIt),1);player.rotation.y=scooter.rotation.y;player.attach(scooter);scooter.position.set(0,-SK_Y,0);scooter.rotation.set(0,0,0);player.position.y=SK_Y;toast('SKATE','F 또는 버튼으로 내리기');$('ride').classList.add('on')}
+  scIt.pos.copy(scooter.position);inter.includes(scIt)||inter.push(scIt);$('ride').classList.remove('on');sBoard(false);toast('SKATE','보드에서 내렸어요');return}
+ if(!nearScooter())return;riding=true;inter.splice(inter.indexOf(scIt),1);player.rotation.y=scooter.rotation.y;player.attach(scooter);scooter.position.set(0,-SK_Y,0);scooter.rotation.set(0,0,0);player.position.y=SK_Y;sBoard(true);toast('SKATE','F 또는 버튼으로 내리기');$('ride').classList.add('on')}
 
 /* character */
 const player=new THREE.Group();player.position.set(0,28,5);player.rotation.y=Math.PI;S.add(player);
@@ -1481,20 +1481,69 @@ $('openJump').onclick=e=>{e.stopPropagation();jumpMenu(!$('jump').classList.cont
 $('jump').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k==='lang'){try{localStorage.setItem('pw_lang',EN?'ko':'en')}catch(e){}ga('lang',{to:EN?'ko':'en'});const u=new URL(location.href);u.searchParams.set('lang',EN?'ko':'en');location.href=u.toString();return}if(b.dataset.k==='tour')tourStart();else{tourStop();jumpTo(b.dataset.k)}jumpMenu(false)};
 addEventListener('pointerdown',e=>{const t=e.target;if(!(t&&t.closest&&t.closest('#jump,#openJump')))jumpMenu(false)});
 function jumpTo(k){ga('jump',{shop:k});target=null;pending=null;if(k==='ab'){player.position.set(0,0,5);yaw=baseYaw=0}else{const d=DOORS.find(q=>q.k===k);if(!d)return;player.position.set(d.p.x+d.n.x*2.6,0,d.p.z+d.n.z*2.6);yaw=baseYaw=Math.atan2(d.n.x,d.n.z)}
- camSnap=true;const j=JUMP.find(q=>q[0]===k);toast('바로가기',j[1]+' '+j[2])}
+ camSnap=true;sWhoosh();const j=JUMP.find(q=>q[0]===k);toast('바로가기',j[1]+' '+j[2])}
 addEventListener('keydown',e=>{if(e.code==='KeyG'&&started&&!busy&&!(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))){jumpMenu(!$('jump').classList.contains('on'))}else if(e.code==='Escape'){jumpMenu(false);if($('stampc').classList.contains('on'))closeStamp()}});
-// 소리 — 파일 없이 만드는 거리 소리(빗소리·네온 웅웅·먼 차 소리) + 가게 문 종소리, 실내에선 바깥 소리가 먹먹해짐
+// 소리 — 파일 없이 만드는 거리 소리(빗소리·네온 웅웅·먼 차 소리) + 발소리·보드·지나가는 차·바람·물방울·천둥·네온 지직·자전거 벨(간격 랜덤) + 가게 문 종소리, 실내에선 바깥 소리가 먹먹해짐
 const SND={on:true,ctx:null};try{SND.on=localStorage.getItem('pw_snd')!=='0'}catch(e){}
 function sndBtn(){$('sndb').setAttribute('aria-pressed',SND.on);$('sndb').setAttribute('aria-label',SND.on?'소리 끄기':'소리 켜기')}
 function sndInit(){if(SND.ctx||!SND.on||!entered)return;let C;try{C=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}SND.ctx=C;
  const M=C.createGain();M.gain.value=0;M.connect(C.destination);SND.M=M;
- const n=C.sampleRate*3,buf=C.createBuffer(1,n,C.sampleRate),d=buf.getChannelData(0);let b0=0,b1=0,b2=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*.1848)*.11}
+ const n=C.sampleRate*3,buf=C.createBuffer(1,n,C.sampleRate),d=buf.getChannelData(0);let b0=0,b1=0,b2=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099046;b1=.963*b1+w*.2965164;b2=.57*b2+w*1.0526913;d[i]=(b0+b1+b2+w*.1848)*.11}SND.pink=buf;
+ const wn=C.sampleRate*2,wb=C.createBuffer(1,wn,C.sampleRate),wd=wb.getChannelData(0);for(let i=0;i<wn;i++)wd[i]=Math.random()*2-1;SND.white=wb;
  const src=()=>{const s_=C.createBufferSource();s_.buffer=buf;s_.loop=true;s_.loopStart=Math.random();s_.start(0,Math.random()*2);return s_};
- const rHP=C.createBiquadFilter();rHP.type='highpass';rHP.frequency.value=500;const rLP=C.createBiquadFilter();rLP.type='lowpass';rLP.frequency.value=5200;const rG=C.createGain();rG.gain.value=.5;src().connect(rHP);rHP.connect(rLP);rLP.connect(rG);rG.connect(M);SND.rLP=rLP;SND.rG=rG;
- const tLP=C.createBiquadFilter();tLP.type='lowpass';tLP.frequency.value=160;const tG=C.createGain();tG.gain.value=.55;const lfo=C.createOscillator(),lg=C.createGain();lfo.frequency.value=.045;lg.gain.value=.4;lfo.connect(lg);lg.connect(tG.gain);lfo.start();src().connect(tLP);tLP.connect(tG);tG.connect(M);SND.tG=tG;
+ // 바깥 소리 버스: 실내에 들어가면 이 버스만 먹먹해짐
+ const OLP=C.createBiquadFilter();OLP.type='lowpass';OLP.frequency.value=12000;const OUT=C.createGain();OUT.connect(OLP);OLP.connect(M);SND.OLP=OLP;SND.OUT=OUT;
+ const FX=C.createGain();FX.connect(M);SND.FX=FX;
+ const rHP=C.createBiquadFilter();rHP.type='highpass';rHP.frequency.value=500;const rLP=C.createBiquadFilter();rLP.type='lowpass';rLP.frequency.value=5200;const rG=C.createGain();rG.gain.value=.45;src().connect(rHP);rHP.connect(rLP);rLP.connect(rG);rG.connect(OUT);SND.rG=rG;
+ const tLP=C.createBiquadFilter();tLP.type='lowpass';tLP.frequency.value=160;const tG=C.createGain();tG.gain.value=.45;const lfo=C.createOscillator(),lg=C.createGain();lfo.frequency.value=.045;lg.gain.value=.35;lfo.connect(lg);lg.connect(tG.gain);lfo.start();src().connect(tLP);tLP.connect(tG);tG.connect(OUT);SND.tG=tG;
  const hG=C.createGain();hG.gain.value=.012;[100,200,300].forEach((f,i)=>{const o=C.createOscillator();o.frequency.value=f;const g=C.createGain();g.gain.value=[1,.5,.2][i];o.connect(g);g.connect(hG);o.start()});hG.connect(M);SND.hG=hG;
+ // 스케이트보드 바퀴 구르는 소리(속도에 따라 커지고 높아짐)
+ const sk=C.createBufferSource();sk.buffer=wb;sk.loop=true;sk.start(0,Math.random());const skLP=C.createBiquadFilter();skLP.type='lowpass';skLP.frequency.value=400;const skBP=C.createBiquadFilter();skBP.type='bandpass';skBP.frequency.value=130;skBP.Q.value=1.5;const skG=C.createGain();skG.gain.value=0;sk.connect(skLP);sk.connect(skBP);skLP.connect(skG);skBP.connect(skG);skG.connect(FX);SND.skG=skG;SND.skLP=skLP;
+ const t0=C.currentTime;SND.nx={car:t0+rnd(3,7),gust:t0+rnd(6,12),drip:t0+1,th:t0+rnd(40,90),zap:t0+rnd(5,10),rain:t0+3,bike:t0+rnd(30,60)};
  M.gain.setTargetAtTime(.55,C.currentTime,1.2);SND.key=''}
-function sndTick(){const C=SND.ctx;if(!C)return;const inn=!!curRoom,key=inn+'|'+busy+'|'+SND.on;if(key===SND.key)return;SND.key=key;const t=C.currentTime;SND.rLP.frequency.setTargetAtTime(inn?650:5200,t,.25);SND.rG.gain.setTargetAtTime(inn?.28:.5,t,.3);SND.hG.gain.setTargetAtTime(inn?.004:.012,t,.4);SND.M.gain.setTargetAtTime(!SND.on?0:busy?.18:.55,t,.3)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function sNz(t,dur,dest,buf){const s_=SND.ctx.createBufferSource();s_.buffer=buf||SND.white;s_.connect(dest);s_.start(t,Math.random()*1.4,dur);return s_}
+function sEnv(g,t,pk,a,dcy){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+dcy)}
+function sChain(...a){for(let i=0;i<a.length-1;i++)a[i].connect(a[i+1]);return a[a.length-1]}
+function sPan(v){const C=SND.ctx;if(C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=v;return p}return C.createGain()}
+function sFilt(type,f,q){const b=SND.ctx.createBiquadFilter();b.type=type;b.frequency.value=f;if(q)b.Q.value=q;return b}
+// 발소리: 실내는 또각, 바깥은 젖은 아스팔트 서걱 + 가끔 물 튀는 소리. 매번 높이·세기·좌우가 조금씩 달라짐
+function sStep(inn,run,side){const C=SND.ctx,t=C.currentTime,v=rnd(.8,1.15)*(run?1.25:1),p=sPan(side*rnd(.06,.16));p.connect(SND.FX);
+ const bp=sFilt('bandpass',inn?rnd(1700,2600):rnd(600,1100),inn?1.6:.8),g=C.createGain();sNz(t,.16,bp);sChain(bp,g,p);sEnv(g,t,(inn?.3:.4)*v,.003,inn?.06:.1);
+ const o=C.createOscillator();o.frequency.setValueAtTime(rnd(80,115),t);o.frequency.exponentialRampToValueAtTime(45,t+.08);const g2=C.createGain();sEnv(g2,t,.2*v,.002,.08);sChain(o,g2,p);o.start(t);o.stop(t+.13);
+ if(!inn&&Math.random()<.3){const hp=sFilt('highpass',rnd(2500,4200)),g3=C.createGain();sNz(t+.02,.26,hp);sChain(hp,g3,p);sEnv(g3,t+.02,.07*v,.01,.18)}}
+// 보드 바퀴가 보도블록 이음새를 넘는 소리(앞바퀴·뒷바퀴 두 번)
+function sClack(t,v){const C=SND.ctx,bp=sFilt('bandpass',rnd(900,1400),3),g=C.createGain();sNz(t,.08,bp);sChain(bp,g,SND.FX);sEnv(g,t,.22*v,.002,.05);
+ const o=C.createOscillator();o.type='triangle';o.frequency.setValueAtTime(rnd(160,210),t);o.frequency.exponentialRampToValueAtTime(90,t+.06);const g2=C.createGain();sEnv(g2,t,.16*v,.002,.07);sChain(o,g2,SND.FX);o.start(t);o.stop(t+.1)}
+function sBoard(on){const C=SND.ctx;if(!C||!SND.on)return;const t=C.currentTime;sClack(t,on?1.5:1.2);sClack(t+(on?.09:.12),on?.9:1.1)}
+function sLand(){const C=SND.ctx;if(!C||!SND.on)return;const t=C.currentTime,o=C.createOscillator();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(32,t+.3);const g=C.createGain();sEnv(g,t,.5,.004,.32);sChain(o,g,SND.FX);o.start(t);o.stop(t+.4);const lp=sFilt('lowpass',500),g2=C.createGain();sNz(t,.3,lp);sChain(lp,g2,SND.FX);sEnv(g2,t,.35,.003,.22)}
+function sWhoosh(){const C=SND.ctx;if(!C||!SND.on)return;const t=C.currentTime,bp=sFilt('bandpass',300,1.2),g=C.createGain();bp.frequency.exponentialRampToValueAtTime(2400,t+.35);sNz(t,.6,bp);sChain(bp,g,SND.FX);sEnv(g,t,.16,.18,.35)}
+// 거리 사건들: 지나가는 차, 바람, 처마 물방울, 먼 천둥, 네온 지직, 자전거 벨 — 간격이 매번 달라짐
+function sCar(){const C=SND.ctx,t=C.currentTime,D=rnd(3.5,5.5),dir=Math.random()<.5?-1:1,pk=rnd(.16,.32),s_=C.createBufferSource();s_.buffer=SND.white;s_.loop=true;s_.start(t,Math.random());s_.stop(t+D+.1);
+ const bp=sFilt('bandpass',220,.7);bp.frequency.linearRampToValueAtTime(rnd(450,700),t+D*.5);bp.frequency.linearRampToValueAtTime(170,t+D);
+ const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+D*.5);g.gain.linearRampToValueAtTime(0,t+D);
+ const p=sPan(0);if(p.pan){p.pan.setValueAtTime(-.85*dir,t);p.pan.linearRampToValueAtTime(.85*dir,t+D)}p.connect(SND.OUT);
+ const hp=sFilt('highpass',2600),g2=C.createGain();g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(pk*.35,t+D*.5);g2.gain.linearRampToValueAtTime(0,t+D);
+ s_.connect(bp);sChain(bp,g,p);s_.connect(hp);sChain(hp,g2,p)}
+function sGust(){const C=SND.ctx,t=C.currentTime,D=rnd(3,6.5),s_=C.createBufferSource();s_.buffer=SND.pink;s_.loop=true;s_.start(t,Math.random());s_.stop(t+D+.1);
+ const bp=sFilt('bandpass',260,1.4);bp.frequency.linearRampToValueAtTime(rnd(600,1000),t+D*.4);bp.frequency.linearRampToValueAtTime(280,t+D);
+ const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(rnd(.5,.9),t+D*.4);g.gain.linearRampToValueAtTime(0,t+D);sChain(s_,bp,g,sPan(rnd(-.6,.6)),SND.OUT)}
+function sDrip(){const C=SND.ctx,t=C.currentTime,o=C.createOscillator(),f=rnd(1100,2700);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+.05);const g=C.createGain();sEnv(g,t,rnd(.02,.055),.002,.09);sChain(o,g,sPan(rnd(-.75,.75)),SND.OUT);o.start(t);o.stop(t+.15)}
+function sThunder(){const C=SND.ctx,t=C.currentTime,D=rnd(4,7),s_=C.createBufferSource();s_.buffer=SND.pink;s_.loop=true;s_.start(t,Math.random());s_.stop(t+D+.1);
+ const lp=sFilt('lowpass',150);lp.frequency.linearRampToValueAtTime(70,t+D);const g=C.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.08);g.gain.linearRampToValueAtTime(.35,t+.4);g.gain.linearRampToValueAtTime(rnd(.9,1.3),t+1.1);g.gain.exponentialRampToValueAtTime(.0001,t+D);sChain(s_,lp,g,SND.OUT)}
+function sZap(){const C=SND.ctx,t=C.currentTime,k=2+Math.floor(Math.random()*5),p=sPan(rnd(-.5,.5));p.connect(SND.OUT);for(let i=0;i<k;i++){const tt=t+i*rnd(.03,.09),hp=sFilt('highpass',1800),g=C.createGain();sNz(tt,.03,hp);sChain(hp,g,p);sEnv(g,tt,rnd(.03,.07),.001,.02)}SND.hG.gain.setValueAtTime(.002,t);SND.hG.gain.setTargetAtTime(curRoom?.004:.012,t+k*.06,.08)}
+function sBell(){const C=SND.ctx,t=C.currentTime,p=sPan(rnd(-.8,.8));p.connect(SND.OUT);[0,.16].forEach(dl=>[2350,3530].forEach((f,j)=>{const o=C.createOscillator(),g=C.createGain();o.frequency.value=f;sEnv(g,t+dl,j?.012:.025,.002,.8);sChain(o,g,p);o.start(t+dl);o.stop(t+dl+.9)}))}
+function sndTick(dt){const C=SND.ctx;if(!C)return;const t=C.currentTime,inn=!!curRoom,key=inn+'|'+busy+'|'+SND.on;
+ if(key!==SND.key){SND.key=key;SND.OLP.frequency.setTargetAtTime(inn?600:12000,t,.25);SND.OUT.gain.setTargetAtTime(inn?.6:1,t,.3);SND.hG.gain.setTargetAtTime(inn?.004:.012,t,.4);SND.M.gain.setTargetAtTime(!SND.on?0:busy?.18:.55,t,.3)}
+ const P=player.position,L=SND.lp||(SND.lp={x:P.x,z:P.z});let d=Math.hypot(P.x-L.x,P.z-L.z);L.x=P.x;L.z=P.z;if(d>2)d=0;
+ if(!SND.on||C.state!=='running'||!started)return;
+ const sp=dt>0?d/dt:0;SND.skG.gain.setTargetAtTime(riding&&sp>.3&&!busy?Math.min(.3,.06+sp*.035):0,t,.08);SND.skLP.frequency.setTargetAtTime(300+sp*120,t,.1);
+ if(d>0&&!busy){SND.idle=0;if(riding){SND.seam=(SND.seam||0)+d;if(SND.seam>1.7){SND.seam=0;const v=Math.min(1.2,.5+sp*.12);sClack(t,v);sClack(t+Math.min(.25,.55/Math.max(sp,1)),v*.8)}}
+  else{const run=sp>2.4,sl=sp>4?1.2:run?.98:.62;SND.st=(SND.st||0)+d;if(SND.st>=sl){SND.st=0;SND.side=-(SND.side||1);sStep(inn,run,SND.side)}}}
+ else if((SND.idle=(SND.idle||0)+dt)>.25)SND.st=.5;
+ const N=SND.nx;if(t>N.car){N.car=t+rnd(6,16);sCar()}if(t>N.gust){N.gust=t+rnd(10,26);sGust()}if(t>N.drip){N.drip=t+rnd(.4,2.8);if(!inn)sDrip()}
+ if(t>N.th){N.th=t+rnd(70,150);sThunder()}if(t>N.zap){N.zap=t+rnd(6,16);if(!inn)sZap()}if(t>N.bike){N.bike=t+rnd(40,90);if(!inn)sBell()}
+ if(t>N.rain){N.rain=t+rnd(5,10);SND.rG.gain.setTargetAtTime(rnd(.28,.62),t,2.5)}}
 function chime(){const C=SND.ctx;if(!C||!SND.on)return;const t=C.currentTime;[[1318.5,0],[1760,.13]].forEach(([f,dl])=>{const o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+dl);g.gain.linearRampToValueAtTime(.09,t+dl+.01);g.gain.exponentialRampToValueAtTime(.0005,t+dl+1.4);o.connect(g);g.connect(C.destination);o.start(t+dl);o.stop(t+dl+1.5)})}
 $('sndb').onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('pw_snd',SND.on?'1':'0')}catch(e){}sndBtn();if(SND.on){sndInit();SND.ctx&&SND.ctx.resume()}ga('sound',{on:SND.on})};sndBtn();
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{sndInit();if(SND.ctx&&SND.ctx.state==='suspended'&&!document.hidden)SND.ctx.resume()},{passive:true}));
@@ -1695,7 +1744,7 @@ function introStep(dt){intro+=dt;const t=intro,P0=player.position;
  const f=Math.min(1,t/FALL);P0.y=H0*(1-f*f);const lt=t-FALL;
  if(landA&&lt>=0&&landA.paused)landA.paused=false;
  const ct=landA?TC:0,it=lt-ct;
- if(it>=0){const k=Math.min(1,it/.7),k2=Math.min(1,Math.max(0,(it-.12)/.8));ring.scale.setScalar(1+k*10);ring.material.opacity=.55*(1-k);ring2.scale.setScalar(1+k2*16);ring2.material.opacity=.18*(1-k2);
+ if(it>=0&&!SND.landed){SND.landed=1;sLand()}if(it>=0){const k=Math.min(1,it/.7),k2=Math.min(1,Math.max(0,(it-.12)/.8));ring.scale.setScalar(1+k*10);ring.material.opacity=.55*(1-k);ring2.scale.setScalar(1+k2*16);ring2.material.opacity=.18*(1-k2);
   if(!landA){const sq=it<.4?1-.2*Math.sin(Math.PI*it/.4):1;player.scale.set(1+(1-sq)*.45,sq,1+(1-sq)*.45)}}
  const END=landA?Math.max(2.4,LANDDUR-.15):2.3,SW=ct+.55;
  if(landA&&lt>END-.6){const k=Math.min(1,(lt-(END-.6))/.6);landA.setEffectiveWeight(1-k);if(idleA)idleA.setEffectiveWeight(k)}
@@ -1751,7 +1800,7 @@ R.setAnimationLoop(()=>{const dt=Math.min(clk.getDelta(),.05);const t=clk.elapse
   else{walk.timeScale+=((moving?(run?1.75:1):0)-walk.timeScale)*k}
   if(runA)runA.setEffectiveWeight(runA.getEffectiveWeight()+(tw[2]-runA.getEffectiveWeight())*k);if(skA){const sw=riding?1:0;skA.setEffectiveWeight(skA.getEffectiveWeight()+(sw-skA.getEffectiveWeight())*k);skA.timeScale=riding&&moving?(run?1.3:1):0;if(riding&&!moving)skA.time+=(0-skA.time)*k}}
  if(mixer)mixer.update(dt);kgTick(dt,moving,run);
- curRoom=roomAt(player.position)||null;roomLights();shopTrack();sndTick();
+ curRoom=roomAt(player.position)||null;roomLights();shopTrack();sndTick(dt);
  // door
  if(doorDir){doorT=Math.min(1,Math.max(0,doorT+Math.sign(doorDir)*dt*(doorDir>1?3:1.2)));hinge.rotation.y=-doorT*1.75;if((doorDir<0&&doorT===0)||(doorDir>0&&doorT===1))doorDir=0}
  for(const o of objs){o.rotation.y=t*.8;o.scale.setScalar(1+Math.sin(t*3)*.04)}
