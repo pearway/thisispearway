@@ -1157,7 +1157,7 @@ const cityGround=(function city(){
  prop('p_vend','h',1.85,36.25,-26.5,-Math.PI/2,.55);
  prop('p_plants','h',1.3,27.6,AZ1+.75,Math.PI,.12,false);
  prop('v_van','l',5.2,30.5,-13.4,Math.PI/2,.1,true,(w,b)=>cshadow(30.5,-13.4,2.6,6,0));
- prop('m_car','l',4.3,35.75,-12.7,-Math.PI/2,.1,true,(w,b)=>cshadow(35.75,-12.7,2.3,5,0));
+ prop('v_car','l',4.3,35.75,-12.7,-Math.PI/2,.1,true,(w,b)=>cshadow(35.75,-12.7,2.3,5,0));
  prop('p_plants','h',1.3,36.3,-9.3,-Math.PI/2,.12);
  prop('p_ctab','h',1.1,35.6,-24.75,-Math.PI/2,.15);
  prop('p_trash','h',1.15,30.1,-49.6,Math.PI/2,.12);
@@ -1394,7 +1394,7 @@ const PBX=0,PBZ=-34;
  function veh(n,len,x,z,ry,hw,hl){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;S.add(g);
   gq(()=>glbc(n,.1).then(o=>{const w=fitLen(o.clone(),len);w.rotation.y=Math.PI/2;g.add(w)}).catch(e=>console.warn(n,e)));
   cshadow(x,z,hw*2.4,hl*2.4,ry,.7);boxes.push(Math.abs(Math.sin(ry||0))>.5?[x-hl,x+hl,z-hw,z+hw]:[x-hw,x+hw,z-hl,z+hl])}
- function car(x,z,ry){veh('m_car',4.3,x,z,ry,1.0,2.2)}
+ function car(x,z,ry){veh('v_car',4.3,x,z,ry,1.0,2.2)}
  function moto(x,z,ry){veh('v_sco',1.85,x,z,ry,.42,.95)}
  function bike(x,z,ry){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry||0;
   const fr=new THREE.MeshStandardMaterial({color:'#1f9e8e',roughness:.4,metalness:.55});const dk=new THREE.MeshStandardMaterial({color:'#121214',roughness:.8});const cr=new THREE.MeshStandardMaterial({color:'#c8ccd4',roughness:.3,metalness:.9});
