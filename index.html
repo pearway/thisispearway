@@ -98,8 +98,10 @@ section{padding:clamp(70px,10vw,150px) var(--pad) 0}
 .about{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px)}
 .bio p{font-family:var(--kr);font-weight:500;font-size:clamp(16px,1.45vw,21px);line-height:1.75;letter-spacing:0;max-width:27em;word-break:keep-all}.bio p+p{margin-top:1.1em}.me{width:clamp(72px,7vw,104px);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 40%;margin-bottom:22px}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;align-content:start}
+.facts dt,.facts dd{font-size:12px;line-height:20px;margin:0}
 .facts dt{color:var(--dim)}
-.facts dd{font-family:var(--kr);font-size:14px}
+.facts dd{font-family:var(--kr)}
+.facts dd.ko{font-size:13px;letter-spacing:0}   /* 한글은 대문자보다 작아 보여서 키 맞춤 */
 
 .contact{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
 .contact a.big{font-family:var(--grot);font-weight:600;font-variation-settings:'wdth' 100;font-size:clamp(26px,4vw,58px);letter-spacing:-.01em;line-height:1}
@@ -197,7 +199,7 @@ html.dark .hd::before{background:linear-gradient(180deg,#0B0B0C 58%,rgba(11,11,1
         <p>브랜드 디자이너로 일하면서 고객이 브랜드를 만나는 순간은 물론, 그 브랜드를 운영하는 사람들의 불편함을 발견하여 시각적으로 구현하고 있습니다. 브랜드를 만들고, 한글 서체를 그리고, 일하는 방식을 바꾸는 도구를 만들고 있습니다.</p>
       </div>
       <dl class="facts mono">
-        <dt>Studio</dt><dd>디스이즈페어웨이</dd>
+        <dt>Studio</dt><dd class="ko">디스이즈페어웨이</dd>
         <dt>Fields</dt><dd>Brand, Graphic, Signage, Type</dd>
         <dt>Foundry</dt><dd><a href="https://peartype.kr" target="_blank" rel="noopener">peartype.kr</a></dd>
         <dt>Based</dt><dd>Seoul</dd>
