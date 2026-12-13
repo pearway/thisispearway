@@ -116,6 +116,26 @@ footer{padding:clamp(80px,10vw,140px) var(--pad) var(--pad);overflow:hidden}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.in{opacity:1;transform:none}
 
+/* site-wide dot field + floating layers */
+/* fixed stage: the dot field stays put, content rises out of the bottom of the window */
+#field{position:fixed!important}
+.hd{position:fixed!important}
+.hd::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(100% + 34px);background:linear-gradient(180deg,#F2F2F0 58%,rgba(242,242,240,0));z-index:-1;pointer-events:none}
+section,.swap,footer{position:relative;z-index:1}
+.fl{will-change:translate,opacity;--f:6px;-webkit-mask-image:repeating-linear-gradient(180deg,#000 0 var(--f),transparent var(--f) 6px);mask-image:repeating-linear-gradient(180deg,#000 0 var(--f),transparent var(--f) 6px)}
+.fl.done{-webkit-mask-image:none;mask-image:none}
+.mega.fl{-webkit-mask-image:none;mask-image:none}
+.rv,.rv.in{opacity:1;transform:none;transition:none}
+.hd .wm,.hd .nav a,.hero-foot{transition:color .35s}
+.hd::before{transition:opacity .35s}
+html.stage .hd .wm,html.stage .hd .nav a,html.stage .hero-foot,html.stage .hero-foot b{color:#fff!important}
+html .hd::before{opacity:calc(1 - var(--stg,0))}
+/* all-dark version */
+html.dark{--bg:#0B0B0C;--ink:#F2F2F0;--dim:#7C7C82;--line:rgba(242,242,240,.16)}
+html.dark .wm{color:#D6D6D9}
+html.dark .cat .tile,html.dark .work .ph{background:#17171A}
+html.dark .hd::before{background:linear-gradient(180deg,#0B0B0C 58%,rgba(11,11,12,0));opacity:1!important}
+
 @media (max-width:760px){
   .hd{grid-template-columns:1fr 1fr}.nav{display:none}
   .cats{grid-template-columns:1fr 1fr}
@@ -213,7 +233,7 @@ const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* ===== field canvas ===== */
 const cv=document.getElementById('field'),cx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
-function size(){DPR=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+function size(){DPR=1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
 size();addEventListener('resize',()=>{size();layoutTargets()});
 
 function poly(x,y,s,rot,col){ // draw logo centred at x,y; s = width px
@@ -266,7 +286,7 @@ function segD(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1
 function inside(x,y){let c=false;for(let i=0,j=LOGO.length-1;i<LOGO.length;j=i++){const [xi,yi]=LOGO[i],[xj,yj]=LOGO[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
 function edgeD(x,y){let m=1e9;for(let i=0,j=LOGO.length-1;i<LOGO.length;j=i++)m=Math.min(m,segD(x,y,LOGO[j][0],LOGO[j][1],LOGO[i][0],LOGO[i][1]));return m}
 const DOTS=[];
-(function(){const nIn=Math.round(Math.min(7000,Math.max(2600,innerWidth*4.2))),nOut=Math.round(nIn*1.15);
+(function(){const nIn=Math.round(Math.min(7000,Math.max(2600,innerWidth*4.2))),nOut=Math.round(nIn*.9);
   while(DOTS.length<nIn){const x=Math.random()*120,y=Math.random()*80;if(inside(x,y))DOTS.push(mk(x,y,0))}
   let n=0;while(n<nOut){const x=-70+Math.random()*260,y=-50+Math.random()*180;if(inside(x,y))continue;const d=edgeD(x,y);
     if(Math.random()<Math.exp(-d/8.5)*.85+.02){DOTS.push(mk(x,y,d));n++}}
@@ -274,13 +294,28 @@ const DOTS=[];
     c:d>0?(Math.random()<.5?INK:Math.random()<.5?BLUE:PINK):(Math.random()<.08?BLUE:Math.random()<.06?INK:PINK),
     a:d>0?Math.max(.22,1-d/26):1,ph:Math.random()*6.28,sp:.6+Math.random()*2.2}}
 })();
+const OPT=String(window.PW_OPT??'2kD');   // 2 = pink-to-blue arms, k = black stage, D = whole site dark
+const HERO=document.getElementById('hero'),DARK=OPT.includes('D');if(DARK)document.documentElement.classList.add('dark');
+const STAGE=OPT.includes('p')?'#FA00DC':OPT.includes('k')?'#0B0B0C':'';
+const SC=(c,y)=>(STG<=.5||y>SB)?c:STAGE==='#FA00DC'?(c===INK||c===BLUE?c:'#FFFFFF'):(c===INK?'#F2F2F0':c);   // dot colours that read on the stage
+if(OPT.includes('2')){   // colour runs from pink at the core to blue at the tips
+  const G=[[250,0,220],[122,45,235],[0,90,250]],grad=t=>{t=Math.max(0,Math.min(1,t));const i=t<.5?0:1,f=t<.5?t*2:(t-.5)*2,a=G[i],b=G[i+1];
+    return'rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(',')+')'};
+  const Q=[];for(let i=0;i<=10;i++)Q.push(grad(i/10));
+  for(const p of DOTS)if(p.c!==INK)p.c=Q[Math.min(10,Math.round(Math.hypot(p.x,p.y*1.4)/62*10))];
+}
+const FIELD=[];   // faint dots across the whole band, drifting away from the middle so the sides never sit empty
+(function(){const n=Math.round(Math.min(1700,Math.max(600,innerWidth*1.1)));
+  for(let i=0;i<n;i++){const r=Math.random(),sd=Math.random()<.5?-1:1;FIELD.push({x:.5+sd*.5*Math.pow(Math.random(),.6),y:Math.random(),v:.004+Math.random()*.012,ph:Math.random()*6.28,sp:.5+Math.random()*1.8,
+    s:r<.1?2.4:r<.4?1.8:1.3,c:Math.random()<.45?INK:Math.random()<.55?BLUE:PINK,a:.3+Math.random()*.55})}})();
 const DRIFT=[];
-(function(){const n=Math.round(Math.min(2600,Math.max(900,innerWidth*1.5)));
+(function(){const n=Math.round(Math.min(2000,Math.max(800,innerWidth*1.3)));
   while(DRIFT.length<n){const x=Math.random()*120,y=Math.random()*80;if(!inside(x,y))continue;
-    const ox=x-LC[0],oy=y-LC[1],l=Math.hypot(ox,oy)||1,j=(Math.random()-.5)*.5,a=Math.atan2(oy,ox)+j;
-    const r=Math.random();DRIFT.push({ox,oy,dx:Math.cos(a),dy:Math.sin(a),dist:22+Math.random()*60*(.4+l/60),
+    const ox=x-LC[0],oy=y-LC[1],l=Math.hypot(ox,oy)||1,j=(Math.random()-.5)*.7,a=Math.atan2(oy,ox)+j;
+    const r=Math.random();DRIFT.push({ox,oy,dx:Math.cos(a),dy:Math.sin(a),dist:30+Math.random()*110*(.45+l/60),hx:1.35+Math.random()*.5,
       life:3.2+Math.random()*4.5,ph:Math.random(),s:r<.1?2.2:r<.4?1.7:1.2,
       c:Math.random()<.55?PINK:Math.random()<.6?BLUE:INK})}
+  if(OPT.includes('2'))for(const q of DRIFT)if(q.c!==INK)q.c=Math.random()<.7?BLUE:'#7A2DEB';
 })();
 let gl0=0,glEnd=0,glNext=performance.now()+2600,bands=[];
 function sparkGlitch(now){gl0=now;glEnd=now+rnd(180,320);const n=3+(Math.random()*5|0);
@@ -293,8 +328,8 @@ function blit(bf,dx,dy){ // draw a buffer onto the hero, clipped to the free ban
   cx.restore();
 }
 /* ===== pixel reveal for wordmarks: big blocks resolving into type, like the sparkle intro ===== */
-function pixText(el,final,dur,done){
-  if(document.fonts&&document.fonts.status!=='loaded'){el.style.opacity=0;document.fonts.ready.then(()=>pixText(el,final,dur,done));return}   // measure with the real font, not the fallback
+function pixText(el,final,dur,done,dir){
+  if(document.fonts&&document.fonts.status!=='loaded'){el.style.opacity=0;document.fonts.ready.then(()=>pixText(el,final,dur,done,dir));return}   // measure with the real font, not the fallback
   el.textContent=final;el.style.opacity=1;
   const cs=getComputedStyle(el),w=el.offsetWidth,h=el.offsetHeight;if(!w||!h){done&&done();return}
   const rg=document.createRange();rg.selectNodeContents(el);const tr=rg.getBoundingClientRect(),er=el.getBoundingClientRect();   // real glyph box, measured before the canvas goes in
@@ -303,7 +338,7 @@ function pixText(el,final,dur,done){
   const cv=document.createElement('canvas');cv.width=Math.ceil(w*d);cv.height=Math.ceil(h*d);
   cv.style.cssText='position:absolute;left:0;top:0;width:'+w+'px;height:'+h+'px;pointer-events:none';
   if(cs.position==='static')el.style.position='relative';
-  const col=/rgba\(\d+, ?\d+, ?\d+, ?0\)|transparent/.test(cs.color)?'#0B0B0C':cs.color;
+  const col=/rgba\(\d+, ?\d+, ?\d+, ?0\)|transparent/.test(cs.color)?(getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#0B0B0C'):cs.color;
   const hadColor=el.style.color;el.style.color='transparent';el.appendChild(cv);
   const g=cv.getContext('2d');
   // full-res text, placed the way CSS lays out one line
@@ -316,15 +351,22 @@ function pixText(el,final,dur,done){
   a.fillStyle='#000';a.fillText(final,x,y);
   const B=document.createElement('canvas'),b=B.getContext('2d',{willReadFrequently:true});
   const CELLS=[.5,.34,.24,.16,.11,.075,.05];   // cell size as a share of the line height
-  const t0=performance.now();let last=-1;
-  (function f(t){const k=Math.min(1,(t-t0)/dur),i=Math.min(CELLS.length-1,k*CELLS.length|0);
+  // every pixel size rendered once, full size, ready to cut into strips
+  const LV=CELLS.map(c=>{const cell=Math.max(2,c*lh),cw=Math.ceil(A.width/cell),ch=Math.ceil(A.height/cell);
+    B.width=cw;B.height=ch;b.imageSmoothingEnabled=true;b.drawImage(A,0,0,cw,ch);
+    const im=b.getImageData(0,0,cw,ch),p=im.data;for(let j=3;j<p.length;j+=4)p[j]=p[j]>70?255:0;
+    b.putImageData(im,0,0);b.globalCompositeOperation='source-in';b.fillStyle=col;b.fillRect(0,0,cw,ch);b.globalCompositeOperation='source-over';
+    const L=document.createElement('canvas');L.width=A.width;L.height=A.height;const l=L.getContext('2d');l.imageSmoothingEnabled=false;l.drawImage(B,0,0,cw*cell,ch*cell);return L});
+  const CR=document.createElement('canvas');CR.width=A.width;CR.height=A.height;{const c=CR.getContext('2d');c.drawImage(A,0,0);c.globalCompositeOperation='source-in';c.fillStyle=col;c.fillRect(0,0,CR.width,CR.height)}
+  // sweep: pixels travel from the inner edge out to the side (or from the middle out, for the footer)
+  const SW=Math.max(4,Math.round(.22*lh)),NS=Math.ceil(A.width/SW),S=1.3,t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/dur);
     if(k>=1){cv.remove();el.style.color=hadColor;done&&done();return}
-    if(i!==last){last=i;const cell=Math.max(2,CELLS[i]*lh),cw=Math.ceil(A.width/cell),ch=Math.ceil(A.height/cell);
-      B.width=cw;B.height=ch;b.imageSmoothingEnabled=true;b.drawImage(A,0,0,cw,ch);
-      const im=b.getImageData(0,0,cw,ch),p=im.data;
-      for(let j=3;j<p.length;j+=4)p[j]=p[j]>70?255:0;   // hard pixels, no grey fuzz
-      b.putImageData(im,0,0);b.globalCompositeOperation='source-in';b.fillStyle=col;b.fillRect(0,0,cw,ch);b.globalCompositeOperation='source-over';
-      g.clearRect(0,0,cv.width,cv.height);g.imageSmoothingEnabled=false;g.drawImage(B,0,0,cw*cell,ch*cell)}
+    g.clearRect(0,0,cv.width,cv.height);
+    for(let i=0;i<NS;i++){const xs=(i+.5)/NS,dist=dir==='left'?1-xs:dir==='right'?xs:dir==='center'?Math.abs(xs-.5)*2:0;
+      let p=k*(1+S)-dist*S+(Math.random()-.5)*.06;if(p<=0)continue;
+      const src=p>=1?CR:LV[Math.min(LV.length-1,p*LV.length|0)],sx=i*SW;
+      g.drawImage(src,sx,0,SW,cv.height,sx,0,SW,cv.height)}
     requestAnimationFrame(f)})(t0);
 }
 
@@ -332,17 +374,18 @@ function pixText(el,final,dur,done){
 const GO={gr:'work',sg:'work',ab:'about'}[new URLSearchParams(location.search).get('go')];
 const SKIP=sessionStorage.getItem('pw_intro')==='1'||RM||!!GO;
 const T_PIX=1250,T_BURST=1000; // ms
-let t0=performance.now(),burstAt=0,mx=0,my=0,visible=true;
+let t0=performance.now(),burstAt=0,mx=0,my=0,visible=true,SZ=0,RT=0,PK=1,BK=0,STG=0,SB=0,PX=-1e4,PY=-1e4,PT=0,PA=0;
 const RES=[5,7,9,12,16,22,30,44,64];phase=SKIP?2:0;
 if(SKIP)start();
 function start(){
   document.documentElement.classList.add('ready');
-  pixText(document.getElementById('wmL'),'THISIS',850);
-  pixText(document.getElementById('wmR'),'PEARWAY',950);
+  pixText(document.getElementById('wmL'),'THISIS',1100,null,'left');
+  pixText(document.getElementById('wmR'),'PEARWAY',1200,null,'right');
   sessionStorage.setItem('pw_intro','1');
 }
-addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5)});
-new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(document.getElementById('hero'));
+addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5);my=(e.clientY/innerHeight-.5);
+  const r=cv.getBoundingClientRect();PX=e.clientX-r.left;PY=e.clientY-r.top;PT=(PY>YT-40&&PY<H&&PX>0&&PX<r.width&&e.pointerType!=='touch')?1:0});
+document.addEventListener('pointerleave',()=>{PT=0});addEventListener('blur',()=>{PT=0});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestAnimationFrame(loop)});
 cv.addEventListener('click',()=>{if(phase===0){t0-=T_PIX}else if(!RM)sparkGlitch(performance.now())});
 
@@ -352,6 +395,14 @@ function loop(now){
   requestAnimationFrame(loop);
   if(!visible&&phase===2)return;
   const t=now-t0;cx.clearRect(0,0,W,H);
+  if(STAGE){   // colour stage: floods in as the sparkle bursts open, drains away as you scroll
+    const si=phase===1?Math.min(1,(now-burstAt)/T_BURST):phase===2?1:0;
+    // the black panel belongs to the first screen: it scrolls up and away like a curtain, no grey half-fade
+    STG=si;SB=DARK?1e9:Math.max(0,HERO.getBoundingClientRect().bottom);
+    if(STG>0&&SB>0){cx.globalAlpha=STG;cx.fillStyle=STAGE;cx.fillRect(0,0,W,SB);cx.globalAlpha=1}
+    const on=STG>.5&&SB>56;if(on!==document.documentElement.classList.contains('stage'))document.documentElement.classList.toggle('stage',on);
+    const sv=(SB>56?STG:0).toFixed(2);if(sv!==loop._sv){loop._sv=sv;document.documentElement.style.setProperty('--stg',sv)}
+  }
   const S=Math.min(W*.42,520),cy0=(YT+YB)/2;
   const BIG=Math.min(W*.98,(YB-YT)*1.38);
   if(phase===0){
@@ -371,32 +422,54 @@ function loop(now){
     sc=S+(BIG-S)*e;th=1-.58*e;rot=-.12*(1-e);
     if(k>=1){phase=2;glNext=now+1800}
   }else{
-    sc=BIG*(1+.025*Math.sin(tt*.55));th=.42;rot=.035*Math.sin(tt*.21)+mx*.05;
+    const sp=Math.min(1,scrollY/(H*.7));SZ+=(sp-SZ)*.09;const gz=SZ*SZ*(3-2*SZ);   // scroll: the sparkle swells, then holds at that size
+    sc=BIG*(1+.025*Math.sin(tt*.55))*(1+.35*gz)*(1+1.3*RT);PK=1+.35*gz+.9*RT;   // keeps swelling all the way down the page; pixels grow with it so the arms stay solid
+    th=.42;const pg=Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight));RT+=(pg-RT)*.06;
+    rot=.02*Math.sin(tt*.18)+RT*Math.PI*.6;   // level at the top (long arms left and right), turns slowly as the page goes down
     if(!RM&&now>glNext){sparkGlitch(now);glNext=now+rnd(2600,5200)}
   }
-  const x=W/2+mx*28,y=cy0+my*16,off=tt*9;
+  const x=W/2,y=cy0,off=tt*9;PA+=(PT-PA)*.12;   // fixed at the centre
   const gOn=now<glEnd;if(!gOn)bands=[];
+  if(OPT.includes('3')&&phase===2){const pk=PK;PK=pk*1.8;BK=1;drawDots(W*(1-x/W),H*(1-y/H),sc*2.1,-rot*.7+.5,off,tt,1,false);BK=0;PK=pk}   // giant faint twin turning the other way
   drawDots(x,y,sc,rot,off,tt,phase===1?ease(Math.min(1,(now-burstAt)/T_BURST)):1,gOn);
 }
 function drawDots(x0,y0,sc,rot,off,tt,k,gOn){
   const u=sc/120,co=Math.cos(rot),si=Math.sin(rot),pitch=6,o=off%pitch;
+  // only the dots under the cursor break apart; everything else stays put
+  const BR=Math.max(80,Math.min(W,YB-YT)*.13),BR2=BR*BR;let bx=0,by=0,bf=0;
+  const FT=40,fo=Math.max(0,1-scrollY/(H*.6)),fe=Y=>Y<YT?Math.max(0,1-(YT-Y)/FT):Y>YB?1-fo*Math.min(1,(Y-YB)/(H-YB+1)):1;   // soft bottom edge only on the first screen; the fixed stage fills the window after that   // soft edge, no hard line
+  const brk=(X,Y,ph)=>{bx=X;by=Y;bf=0;if(PA<.01)return;const dx=X-PX,dy=Y-PY,d2=dx*dx+dy*dy;if(d2>BR2)return;
+    const d=Math.sqrt(d2)||1;let f=1-d/BR;f=f*f*PA;bf=f;const a=Math.atan2(dy,dx)+(ph-3.14)*.45,push=f*BR*.75;
+    bx=X+Math.cos(a)*push+Math.sin(ph*7+tt*24)*f*8;by=Y+Math.sin(a)*push*.8};
   const shift=y=>{for(const b of bands)if(y>=b.y&&y<b.y+b.h)return b.dx;return 0};
   for(const p of DOTS){
     if(p.d>0&&k<1&&Math.random()>k)continue;
     let X=x0+(p.x*co-p.y*si)*u,Y=y0+(p.x*si+p.y*co)*u;
+    if(X<-30||X>W+30||Y<YT-60||Y>H+10)continue;
+    if(BK){bx=X;by=Y;bf=0}else brk(X,Y,p.ph);X=bx;Y=by;const hit=bf;
     Y=Math.round((Y-o)/pitch)*pitch+o;                 // sit on the scanline rows
-    if(Y<YT||Y>YB)continue;
+    if(Y<YT-FT||Y>H)continue;const ef=fe(Y);if(ef<1&&Math.random()>ef)continue;
     const tw=.55+.45*Math.sin(tt*p.sp+p.ph);
+    if(hit>.08){cx.globalAlpha=Math.min(1,p.a+.2);cx.fillStyle=p.ph<2.2?BLUE:p.c;cx.fillRect(X-p.s*PK/2,Y-p.s/2,p.s*PK+hit*3,Math.min(5,p.s*PK));continue}
     if(gOn){const dx=shift(Y);X+=dx;if(dx){cx.globalAlpha=.7*p.a;cx.fillStyle=BLUE;cx.fillRect(X+9,Y,p.s,p.s)}}
-    cx.globalAlpha=p.a*(p.d>0?tw:.65+.35*tw);cx.fillStyle=p.c;cx.fillRect(X-p.s/2,Y-p.s/2,p.s,p.s);
+    if(BK&&p.d>0)continue;cx.globalAlpha=p.a*(p.d>0?tw:.65+.35*tw)*(BK?.22:1);cx.fillStyle=SC(p.c,Y);cx.fillRect(X-p.s*PK/2,Y-p.s/2,p.s*(PK*1.4-.4),Math.min(5,p.s*PK));
   }
-  if(k>=1)for(const q of DRIFT){                        // sparks flowing out of the logo
-    const age=((tt/q.life)+q.ph)%1,e=1-Math.pow(1-age,2.2),px=q.ox+q.dx*q.dist*e,py=q.oy+q.dy*q.dist*e;
+  if(k>=1&&!BK)for(const q of FIELD){                        // ambient field, flowing outward to both sides
+    const side=q.x<.5?-1:1,xx=((q.x+side*q.v*tt)%1+1)%1,X0=xx*W,Yr=YT+q.y*(H-YT);
+    brk(X0,Yr,q.ph);
+    let Y=Math.round((by-o)/pitch)*pitch+o;if(Y<YT-FT||Y>H)continue;const ef=fe(Y);
+    let X=bx;if(gOn)X+=shift(Y);
+    const edge=Math.min(1,Math.abs(xx-.5)*3.2),tw=.5+.5*Math.sin(tt*q.sp+q.ph);
+    cx.globalAlpha=q.a*(.45+.55*tw)*(.3+.7*edge)*(.35+.65*ef);cx.fillStyle=SC(q.c,Y);cx.fillRect(X-q.s/2,Y-q.s/2,q.s,q.s);
+  }
+  if(k>=1&&!BK)for(const q of DRIFT){                        // sparks flowing out of the logo
+    const age=((tt/q.life)+q.ph)%1,e=1-Math.pow(1-age,2.2),px=q.ox+q.dx*q.dist*e*q.hx,py=q.oy+q.dy*q.dist*e;
     let X=x0+(px*co-py*si)*u,Y=y0+(px*si+py*co)*u;
-    Y=Math.round((Y-o)/pitch)*pitch+o;if(Y<YT||Y>YB)continue;
+    brk(X,Y,q.ph*6.28);X=bx;Y=by;
+    Y=Math.round((Y-o)/pitch)*pitch+o;if(Y<YT-FT||Y>H)continue;const ef=fe(Y);
     if(gOn)X+=shift(Y);
-    const al=Math.min(1,age*6)*Math.pow(1-age,1.4)*.9;if(al<.02)continue;
-    cx.globalAlpha=al;cx.fillStyle=q.c;cx.fillRect(X-q.s/2,Y-q.s/2,q.s,q.s);
+    const al=Math.min(1,age*6)*Math.pow(1-age,1.4)*.9*ef;if(al<.02)continue;
+    cx.globalAlpha=al;cx.fillStyle=SC(q.c,Y);cx.fillRect(X-q.s*PK/2,Y-q.s/2,q.s*PK,Math.min(5,q.s*PK));
   }
   cx.globalAlpha=1;
 }
@@ -404,7 +477,7 @@ requestAnimationFrame(loop);
 
 /* ===== scanline halftone for tiles ===== */
 function halftone(canvas,src,tint,text){
-  const r=canvas.getBoundingClientRect(),w=Math.max(1,r.width|0),h=Math.max(1,r.height|0),d=Math.min(2,devicePixelRatio||1);
+  const w=Math.max(1,canvas.offsetWidth|0),h=Math.max(1,canvas.offsetHeight|0),d=Math.min(2,devicePixelRatio||1);
   canvas.width=w*d;canvas.height=h*d;const g=canvas.getContext('2d');g.scale(d,d);
   const sc=document.createElement('canvas'),cols=Math.round(w/3),rows=Math.round(h/4.5);sc.width=cols;sc.height=rows;const s=sc.getContext('2d');
   const paint=()=>{
@@ -412,10 +485,10 @@ function halftone(canvas,src,tint,text){
     const L=new Float32Array(cols*rows);let lo=1,hi=0;
     for(let i=0;i<L.length;i++){const v=(data[i*4]*.3+data[i*4+1]*.59+data[i*4+2]*.11)/255;L[i]=v;if(v<lo)lo=v;if(v>hi)hi=v}
     const span=Math.max(.15,hi-lo);
-    g.fillStyle='#F2F2F0';g.fillRect(0,0,w,h);g.fillStyle=tint;
+    const dk=document.documentElement.classList.contains('dark');g.fillStyle=dk?'#0B0B0C':'#F2F2F0';g.fillRect(0,0,w,h);g.fillStyle=dk&&tint==='#0B0B0C'?'#E6E6E8':tint;
     const cw=w/cols,rh=h/rows;
     for(let y=0;y<rows;y++){
-      for(let x=0;x<cols;x++){const dark=1-(L[y*cols+x]-lo)/span;const t=Math.pow(Math.max(0,dark),1.35);
+      for(let x=0;x<cols;x++){const lv=(L[y*cols+x]-lo)/span,dark=dk?lv:1-lv;/* dark site: dots carry the light, photos stay positive */const t=Math.pow(Math.max(0,dark),1.35);
         if(t<.06)continue;const th=Math.max(.6,rh*.86*t);g.fillRect(x*cw,y*rh+(rh-th)/2,cw+.35,th)}
     }
   };
@@ -452,7 +525,7 @@ new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!glRun){glRun=s
 const mega=document.getElementById('mega');
 mega.textContent='THISISPEARWAY';mega.style.opacity=0;
 new IntersectionObserver((es,o)=>{if(!es[0].isIntersecting)return;o.disconnect();
-  document.fonts.ready.then(()=>pixText(mega,'THISISPEARWAY',1300));
+  document.fonts.ready.then(()=>pixText(mega,'THISISPEARWAY',1600,null,'center'));
 },{threshold:.3}).observe(mega);
 // fit the mega wordmark exactly to the page width
 function fitMega(){const keep=mega.textContent;mega.textContent='THISISPEARWAY';mega.style.fontSize='100px';const w=mega.scrollWidth,avail=mega.parentElement.clientWidth-parseFloat(getComputedStyle(mega.parentElement).paddingLeft)*2;mega.style.fontSize=(100*avail/w*.995)+'px';mega.textContent=keep}
@@ -463,6 +536,31 @@ document.fonts.ready.then(fitMega);addEventListener('resize',fitMega);
 {const GO={gr:'work',sg:'work',ab:'about'}[new URLSearchParams(location.search).get('go')];
  if(GO){try{history.replaceState(null,'',location.origin+location.pathname+'#'+GO)}catch(_){}addEventListener('load',()=>document.getElementById(GO).scrollIntoView())}}
 
+</script>
+<script>
+/* ===== fixed stage: type and boxes rise out of the bottom of the window ===== */
+(function(){
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,field=document.getElementById('field');
+  const FL=[...document.querySelectorAll('.cat,.work,.swap .gl,.bio,.facts,.contact a.big,.links,.row h2,.mega,.foot')];
+  FL.forEach((el,i)=>{el.classList.add('fl');el._dp=[.05,.1,.02,.08][i%4];el._ph=i*1.7;el._flat=el.classList.contains('mega')});
+  const ease=k=>1-Math.pow(1-k,2.2);
+  function frame(t){
+    const H=innerHeight,sy=scrollY;
+    const fo=(1-.6*Math.max(0,Math.min(1,(sy-H*.6)/(H*.6)))).toFixed(3);if(field._o!==fo){field._o=fo;field.style.opacity=fo}   // the stage steps back once content is on screen
+    const RS=FL.map(el=>el.getBoundingClientRect());
+    for(let i=0;i<FL.length;i++){const el=FL[i],r=RS[i];
+      if(r.bottom<-100||r.top>H+40)continue;
+      const k=Math.max(0,Math.min(1,(H-r.top+H*.08)/(H*.62))),e=RM?1:ease(k);
+      if(el._flat){const v=((1-e)*40).toFixed(0);if(el._v!==v){el._v=v;el.style.translate='0 '+v+'px'}continue}
+      if(e>=1){if(!el._done){el._done=1;el.classList.add('done');el.style.translate='';el.style.opacity='';el._t=el._o=el._f=null}continue}
+      if(el._done){el._done=0;el.classList.remove('done')}
+      const f=Math.max(.6,e*6).toFixed(1),jit=Math.random()<.12?((Math.random()-.5)*(1-e)*26).toFixed(0):'0',ty=((1-e)*36).toFixed(0),op=Math.min(1,e*1.6).toFixed(2);
+      if(el._f!==f){el._f=f;el.style.setProperty('--f',f+'px')}
+      const tr=jit+'px '+ty+'px';if(el._t!==tr){el._t=tr;el.style.translate=tr}
+      if(el._o!==op){el._o=op;el.style.opacity=op}}
+    requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+})();
 </script>
 </body>
 </html>
