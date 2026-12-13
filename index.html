@@ -294,8 +294,11 @@ function blit(bf,dx,dy){ // draw a buffer onto the hero, clipped to the free ban
 }
 /* ===== pixel reveal for wordmarks: big blocks resolving into type, like the sparkle intro ===== */
 function pixText(el,final,dur,done){
+  if(document.fonts&&document.fonts.status!=='loaded'){el.style.opacity=0;document.fonts.ready.then(()=>pixText(el,final,dur,done));return}   // measure with the real font, not the fallback
   el.textContent=final;el.style.opacity=1;
   const cs=getComputedStyle(el),w=el.offsetWidth,h=el.offsetHeight;if(!w||!h){done&&done();return}
+  const rg=document.createRange();rg.selectNodeContents(el);const tr=rg.getBoundingClientRect(),er=el.getBoundingClientRect();   // real glyph box, measured before the canvas goes in
+  const lh=h*(Math.min(2,devicePixelRatio||1));
   const d=Math.min(2,devicePixelRatio||1),fs=parseFloat(cs.fontSize);
   const cv=document.createElement('canvas');cv.width=Math.ceil(w*d);cv.height=Math.ceil(h*d);
   cv.style.cssText='position:absolute;left:0;top:0;width:'+w+'px;height:'+h+'px;pointer-events:none';
@@ -308,7 +311,8 @@ function pixText(el,final,dur,done){
   a.font=cs.fontWeight+' '+fs*d+'px '+cs.fontFamily;a.textBaseline='alphabetic';
   try{a.letterSpacing=(parseFloat(cs.letterSpacing)||0)*d+'px'}catch(_){}
   const m=a.measureText(final),asc=m.fontBoundingBoxAscent||fs*d*.8,dsc=m.fontBoundingBoxDescent||fs*d*.2;
-  const lh=h*d,y=(lh-(asc+dsc))/2+asc,x=cs.textAlign==='right'||cs.textAlign==='end'?A.width-m.width:0;
+  // place the drawing exactly where the browser put the real glyphs
+  const x=(tr.left-er.left)*d,y=(tr.top-er.top)*d+(tr.height*d-(asc+dsc))/2+asc;
   a.fillStyle='#000';a.fillText(final,x,y);
   const B=document.createElement('canvas'),b=B.getContext('2d',{willReadFrequently:true});
   const CELLS=[.5,.34,.24,.16,.11,.075,.05];   // cell size as a share of the line height
