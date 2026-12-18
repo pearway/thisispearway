@@ -340,7 +340,7 @@ body.cine .hud,body.cine #joy{opacity:0!important;pointer-events:none!important}
 </div></div>
 
 <div id="arc" role="dialog" aria-modal="true" aria-label="PEARTYPE ARCADE · 글자 쌓기"><div id="cab">
-  <div id="ahud"><div class="st"><span class="mono">FLOOR</span><b id="ast">0</b></div><div class="tm"><div class="mono" id="agoal">GOAL 30F · 쿠폰</div><div id="tbar"><i></i></div></div><div class="sc"><span class="mono">BEST</span><b id="asc">0</b></div><button id="amute" class="mono" aria-label="소리 켜고 끄기">SND ON</button><button id="axit" class="mono" aria-label="나가기">ESC</button></div>
+  <div id="ahud"><div class="st"><span class="mono">FLOOR</span><b id="ast">0</b></div><div class="tm"><div class="mono" id="agoal">GOAL 30F</div><div id="tbar"><i></i></div></div><div class="sc"><span class="mono">BEST</span><b id="asc">0</b></div><button id="amute" class="mono" aria-label="소리 켜고 끄기">SND ON</button><button id="axit" class="mono" aria-label="나가기">ESC</button></div>
   <div id="arena"><canvas id="stk" data-nolang="1" aria-label="글자 쌓기 게임 화면"></canvas><div id="afx"></div></div>
   <div id="afoot" class="mono"><span id="afont">FONT —</span><span>SPACE · 클릭 · 탭 = 쌓기</span></div>
   <div id="ascr"></div>
@@ -365,7 +365,7 @@ body.cine .hud,body.cine #joy{opacity:0!important;pointer-events:none!important}
 </form></div>
 <div id="stampc" role="dialog" aria-modal="true" aria-label="가게 도장판"><div class="sbox">
   <div class="mono" style="color:#8fa6ff">STAMP TOUR · 가게 도장판</div><h2 class="ransom"><span class="gl">가게 8곳 도장 모으기</span></h2>
-  <p class="sdesc">가게 안에 들어가면 도장이 찍혀요. 8곳을 모두 들르면 페어타입 폰트 할인 쿠폰(500원)을 드려요.</p>
+  <p class="sdesc">가게 안에 들어가면 도장이 찍혀요. 8곳을 모두 들러 보세요.</p>
   <div id="sgrid"></div>
   <div id="sact"><button class="abtn" id="sget" hidden>쿠폰 받기</button><div id="scp" hidden><div class="mono" style="color:#ffd400">PEARTYPE 폰트 할인 쿠폰 · 500원</div><code id="scode"></code><small id="smsg"></small><div class="cpb"><button class="abtn alt" id="scopy">코드 복사</button><a class="abtn alt" href="https://peartype.kr/?buy=use" target="_blank" rel="noopener">페어타입에서 쓰기</a></div></div><small id="sstat"></small></div>
   <div class="gbb"><button type="button" class="nb" id="sclose">닫기</button></div>
@@ -1022,7 +1022,7 @@ const markers=[];function marker(text,sub,col,x,y,z,wide){const cv=document.crea
  g.textAlign='center';g.fillStyle='#fff27a';g.font='72px "PT-PearSans","Archivo Black"';g.fillText(text,256,104);g.fillStyle='#fff';g.font='600 28px "IBM Plex Mono"';g.fillText(sub,256,148)};draw();LBL.push([cv,draw]);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(cv),transparent:true,depthTest:false,fog:false}));sp.scale.set(wide?2.3*wide:1.5,wide?1.05*wide:.88,1);sp.position.set(x,y,z);sp.renderOrder=5;S.add(sp);markers.push([sp,y]);return sp}
 marker('오늘의 운세','카드 한 장 뽑기','#ff2bd6',4.3,2.42,.6,.6);
-marker('▶ 게임하고','폰트 할인 쿠폰 받아가기','#ff2bd6',0,2.85,-20,1);
+marker('▶ 오락기','글자 쌓기 한 판','#ff2bd6',0,2.85,-20,1);
 marker('문 열기','페어타입파운더리로','#00d84a',0,3.15,ZB+.9,.7);
 
 // PEARTYPE ARCADE cabinet
@@ -1034,12 +1034,12 @@ marker('문 열기','페어타입파운더리로','#00d84a',0,3.15,ZB+.9,.7);
  const stick=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.12,8),mInk);stick.position.set(-.25,1.14,.5);g.add(stick);const ball=new THREE.Mesh(new THREE.SphereGeometry(.035,16,12),new THREE.MeshStandardMaterial({color:C.mag}));ball.position.set(-.25,1.21,.5);g.add(ball);
  const scv=document.createElement('canvas');const drawScr=()=>{scv.width=640;scv.height=480;const x=scv.getContext('2d');x.fillStyle='#06060a';x.fillRect(0,0,640,480);
   x.fillStyle=C.mag;x.font='92px "PT-PearSans","Archivo Black"';x.textAlign='center';x.fillText('PEARTYPE',320,190);x.fillStyle='#fff';x.font='60px "PT-Toucan","Archivo Black"';x.fillText('글자 쌓기',320,280);
-  x.fillStyle='#ffd400';x.font='600 30px "IBM Plex Mono"';x.fillText('INSERT COIN · 쿠폰 받기',320,380);for(let y=0;y<480;y+=4){x.fillStyle='rgba(255,255,255,.04)';x.fillRect(0,y,640,1)}};drawScr();LBL.push([scv,drawScr]);
+  x.fillStyle='#ffd400';x.font='600 30px "IBM Plex Mono"';x.fillText('INSERT COIN · 글자 쌓기',320,380);for(let y=0;y<480;y+=4){x.fillStyle='rgba(255,255,255,.04)';x.fillRect(0,y,640,1)}};drawScr();LBL.push([scv,drawScr]);
  const scr=new THREE.Mesh(new THREE.PlaneGeometry(.78,.58),new THREE.MeshBasicMaterial({map:tex(scv)}));scr.position.set(0,1.45,.43);scr.rotation.x=-.12;g.add(scr);
  const mq=new THREE.Mesh(new THREE.PlaneGeometry(.95,.26),new THREE.MeshBasicMaterial({map:tex(label('PEARTYPE ARCADE','',768,210,C.blue,'#ffffff',86))}));mq.position.set(0,1.82,.431);g.add(mq);
  g.position.set(0,0,z);S.add(g);boxes.push([-.55,.55,z-.5,z+.75]);
  floorGlow(0,z+.9,1.6,C.mag,.6);
- const it={arc:1,pos:new THREE.Vector3(0,0,z+1.7),r:1.8,txt:'오락기 하기 — 쿠폰 받기',act:()=>openArc()};inter.push(it);[scr,body,mq].forEach(m=>{m.userData.it=it;clickables.push(m)})}
+ const it={arc:1,pos:new THREE.Vector3(0,0,z+1.7),r:1.8,txt:'오락기 하기',act:()=>openArc()};inter.push(it);[scr,body,mq].forEach(m=>{m.userData.it=it;clickables.push(m)})}
 const doorIt={pos:new THREE.Vector3(0,0,ZB+1.6),r:1.3,txt:'문 열기 — 페어타입파운더리',act:()=>enterDoor()};inter.push(doorIt);door.userData.it=doorIt;clickables.push(door);
 
 
@@ -1628,7 +1628,7 @@ function stSave(){try{localStorage.setItem('pw_stamp',JSON.stringify({v:[...STP.
 function stTok(){if(STP.tok&&Date.now()-STP.t<1.8*3600e3)return Promise.resolve(STP.tok);return fetch(PWAPI+'/coupon-issue',{method:'POST',headers:PWH,body:JSON.stringify({action:'start',device:pwVid()})}).then(r=>r.json()).then(d=>{if(d&&d.token){STP.tok=d.token;STP.t=Date.now();try{localStorage.setItem('pw_stok',JSON.stringify({tok:STP.tok,t:STP.t}))}catch(e){}}return STP.tok}).catch(()=>null)}
 function stHud(){const n=STP.v.size;$('stn').textContent=n+'/8';$('openStamp').classList.toggle('full',n>=8)}
 function stDraw(){$('sgrid').innerHTML=STK.map(k=>{const on=STP.v.has(k);return`<div class="st${on?' on':''}" style="--c:${SEC[k].c}"><i>${on?SEC[k].n:'··'}</i>${SEC[k].ko}</div>`}).join('');
- const full=STP.v.size>=8,sv=cpSaved();$('sget').hidden=!full||!!(sv&&sv.code&&STP.got);$('scp').hidden=!(STP.got&&sv&&sv.code);if(STP.got&&sv)stShowCp(sv);if(!full)$('sstat').textContent=(8-STP.v.size)+'곳 남았어요. 바로가기(G)로 가게 앞까지 갈 수 있어요.';else if(!STP.got&&!$('sstat').dataset.busy)$('sstat').textContent='도장판을 다 채웠어요!'}
+ const full=STP.v.size>=8;$('sget').hidden=true;$('scp').hidden=true;if(!full)$('sstat').textContent=(8-STP.v.size)+'곳 남았어요. 바로가기(G)로 가게 앞까지 갈 수 있어요.';else $('sstat').textContent='도장판을 다 채웠어요!'}
 function stShowCp(c,note){$('scp').hidden=false;$('sget').hidden=true;$('scode').textContent=c.code;const d=c.expires_at?new Date(c.expires_at):null;
  $('smsg').innerHTML=(note?`<span class="err">${note}</span><br>`:'')+'peartype.kr 사용 라이선스 결제 때 쿠폰 칸에 입력하면 500원 할인돼요'+(d?` · ${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}까지`:'');
  $('scopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(c.code).then(()=>$('scopy').textContent='복사됨',()=>$('scopy').textContent='코드를 길게 눌러 복사')}}
@@ -1672,7 +1672,7 @@ const Q={seen:new Set(),flor:false,arc:false,door:false};
 try{const o=JSON.parse(localStorage.getItem('pt_q')||'{}');Q.seen=new Set(o.seen||[]);Q.flor=!!o.flor;Q.arc=!!o.arc;Q.door=!!o.door}catch(e){}
 function qSave(){try{localStorage.setItem('pt_q',JSON.stringify({seen:[...Q.seen],flor:Q.flor,arc:Q.arc,door:Q.door}))}catch(e){}}
 function toast(head,txt){const d=document.createElement('div');d.className='toast';const b=document.createElement('b');b.textContent=head;d.append(b,txt);$('toasts').append(d);setTimeout(()=>d.remove(),3400)}
-function qMark(k,i){if(k==='seen'){Q.seen.add(i);qSave();return}if(Q[k])return;Q[k]=true;qSave();if(k==='arc')toast('COUPON','쿠폰을 받았어요!')}
+function qMark(k,i){if(k==='seen'){Q.seen.add(i);qSave();return}if(Q[k])return;Q[k]=true;qSave();if(k==='arc')toast('CLEAR','30층 달성!')}
 
 let bTimer=0;function banner(sec,title){$('bsec').textContent=sec;ransom($('btitle'),title);$('banner').classList.add('on');clearTimeout(bTimer);bTimer=setTimeout(()=>$('banner').classList.remove('on'),2300)}
 addEventListener('keydown',e=>{if(e.code==='Tab'&&started&&!AR.on&&!$('gbf').classList.contains('on')){e.preventDefault();$('idx').classList.contains('on')?$('closeIdx').click():$('openIdx').click()}});
@@ -1699,7 +1699,7 @@ function aIntro(){AR.run=false;const board=aBoard();const rows=[0,1,2,3,4].map(i
   <div class="row"><span class="ic">✂</span><span>삐져나온 만큼 잘려나가요</span></div>
   <div class="row"><span class="ic">✦</span><span>PERFECT 연속이면 블록이 <em>다시 커져요</em></span></div></div>
   <div class="hs"><div class="hh mono">HIGH SCORE</div><ol>${rows}</ol></div></div>
- <div class="reward"><span class="mono">REWARD</span><b>${GOAL}층 쌓기</b><i class="rw"></i><b class="cp">폰트 할인 쿠폰 받기</b></div>
+ <div class="reward"><span class="mono">REWARD</span><b>${GOAL}층 쌓기</b></div>
  <button class="abtn" id="astart">▶ PRESS START</button></div>`,'img/g_title.jpg');
  $('astart').onclick=aCount;setTimeout(()=>$('astart')&&$('astart').focus(),50);drawStk()}
 function aCount(){let n=3;aScreen(`<div class="cd" id="acd">3</div>`);sfx.tick();const tk=()=>{n--;if(n>0){$('acd').textContent=n;sfx.tick();$('acd').style.animation='none';void $('acd').offsetWidth;$('acd').style.animation=''}else if(n===0){$('acd').textContent='GO!';sfx.go()}else{aStart();return}setTimeout(tk,600)};setTimeout(tk,600)}
@@ -1712,7 +1712,7 @@ function newCur(){const n=ST.floor,top=ST.blocks[ST.blocks.length-1];const sp=17
  if(n%5===0){ST.font=GF[(n/5)%GF.length];$('afont').textContent='FONT · '+ST.font[1];if(n)fx('NEW FONT · '+ST.font[1])}
  ST.cur={x:fromL?0:ST.W-top.w,w:top.w,y:ST.blocks.length,dir:fromL?1:-1,sp,ch:PHRASE[ST.blocks.length%PHRASE.length],col:COLS[ST.blocks.length%4],font:ST.font[0]}}
 function aStart(){stkSize();ST.blocks=[{x:(ST.W-ST.base)/2,w:ST.base,y:0,ch:'페',col:COLS[0],font:GF[0][0]}];ST.falls=[];ST.cam=ST.camT=0;ST.floor=0;ST.combo=0;ST.font=GF[0];newCur();AR.run=true;AR.last=performance.now();$('ascr').style.display='none';aHud();
- AR.tok=null;fetch(PWAPI+'/coupon-issue',{method:'POST',headers:PWH,body:JSON.stringify({action:'start',device:pwVid()})}).then(r=>r.json()).then(d=>{AR.tok=d&&d.token||null}).catch(()=>{})}
+ AR.tok=null}
 function aHud(){$('ast').textContent=ST.floor;$('asc').textContent=Math.max(AR.best,ST.floor);$('tbar').firstChild.style.width=Math.min(100,ST.floor/GOAL*100)+'%';$('tbar').classList.remove('low')}
 function fx(txt,bad){const d=document.createElement('div');d.className='pop'+(bad?' bad':'');d.textContent=txt;$('afx').append(d);setTimeout(()=>d.remove(),800)}
 function aDrop(){if(!AR.run||!ST.cur)return;const c=ST.cur,top=ST.blocks[ST.blocks.length-1];const l=Math.max(c.x,top.x),r=Math.min(c.x+c.w,top.x+top.w),ov=r-l;
@@ -1738,9 +1738,9 @@ function aEnd(){AR.run=false;sfx.over();const st=ST.floor;const nb=st>AR.best;if
  {const bd=aBoard();bd.push(st);bd.sort((x,y)=>y-x);try{localStorage.setItem('pt_stack_board',JSON.stringify(bd.slice(0,5)))}catch(e){}}
  const win=st>=GOAL;
  setTimeout(()=>{aScreen(`<div class="mono">${win?'CLEAR':'GAME OVER'}${nb?' · NEW BEST':''}</div><div class="big">${st}F</div>
- ${win?cpHTML():`<p>${GOAL}층을 쌓으면 폰트 할인 쿠폰을 받아요. ${GOAL-st}층 남았어요!</p>`}
+ ${win?`<p>${GOAL}층 달성!</p>`:`<p>${GOAL}층까지 쌓아 보세요. ${GOAL-st}층 남았어요!</p>`}
  <button class="abtn alt" id="aagain">다시 하기 (SPACE)</button>`);
- if(win){cpWire();const sv=cpSaved();if(sv&&sv.code&&Q.arc)cpShow(sv)}
+ if(win)qMark('arc');
  $('aagain').onclick=aCount;$('aagain').focus()},900)}
 // 쿠폰: 페어타입 쿠폰 서버(coupon-issue)에서 실제 코드 발급 → 구매 시 쿠폰 칸에 입력
 function cpSaved(){try{return JSON.parse(localStorage.getItem('pw_coupon')||'null')}catch(e){return null}}
@@ -1754,8 +1754,8 @@ function cpWire(){const b=$('aget');if(!b)return;b.onclick=()=>{b.disabled=true;
  fetch(PWAPI+'/coupon-issue',{method:'POST',headers:PWH,body:JSON.stringify({device:pwVid(),stage:Math.max(ST.floor,GOAL),token:AR.tok||''})}).then(r=>r.json().then(d=>({ok:r.ok,st:r.status,d})))
   .then(({ok,st,d})=>{if(ok&&d.code){try{localStorage.setItem('pw_coupon',JSON.stringify(d))}catch(e){}cpShow(d);qMark('arc')}else{const sv=cpSaved();if(sv&&sv.code)cpShow(sv,d.err||'');else{b.disabled=false;b.textContent='다시 시도';if(st===429)b.style.display='none';$('coupon').style.display='block';$('acode').textContent='';$('amsg').innerHTML=`<span class="err">${d.err||'발급하지 못했어요.'}</span>`;$('acopy').parentNode.style.display='none'}}})
   .catch(()=>{b.disabled=false;b.textContent='다시 시도';$('coupon').style.display='block';$('acode').textContent='';$('amsg').innerHTML='<span class="err">네트워크 문제로 발급하지 못했어요. 잠시 후 다시 눌러주세요.</span>';$('acopy').parentNode.style.display='none'})}}
-function aWin(){aScreen(`<div class="mono">CLEAR · ${GOAL}F 달성</div><div class="big">${GOAL}F</div>${cpHTML()}<button class="abtn alt" id="acont">계속 쌓기</button>`);cpWire();
- $('acont').onclick=()=>{$('ascr').style.display='none';AR.run=true;AR.last=performance.now()};$('aget').focus()}
+function aWin(){aScreen(`<div class="mono">CLEAR · ${GOAL}F 달성</div><div class="big">${GOAL}F</div><button class="abtn alt" id="acont">계속 쌓기</button>`);qMark('arc');
+ $('acont').onclick=()=>{$('ascr').style.display='none';AR.run=true;AR.last=performance.now()};$('acont').focus()}
 function aClose(){AR.run=false;AR.on=false;$('arc').classList.remove('on');busy=false}
 $('axit').onclick=aClose;$('amute').onclick=()=>{AR.snd=!AR.snd;$('amute').textContent=AR.snd?'SND ON':'SND OFF'};
 function aTick(){const now=performance.now(),dt=Math.min(.05,(now-(AR.last||now))/1000);AR.last=now;

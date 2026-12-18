@@ -58,6 +58,8 @@ const TX = {
   '어떤 공간·브랜드인지 알려주세요.': 'Tell us about the space and the brand.', '어떤 매장인지와 필요한 작업을 알려주세요.': 'Tell us about the store and the work you need.',
   '원하는 오브제와 수량을 알려주세요.': 'Tell us which objects and how many.', '지금 일하면서 불편한 점을 편하게 적어주세요.': 'Tell us what slows your team down today.',
   '어떤 서체를 어디에 쓰실지 알려주세요.': 'Tell us which typeface and where you will use it.',
+  '▶ 오락기': '▶ Arcade', '글자 쌓기 한 판': 'Play Letter Stack', 'INSERT COIN · 글자 쌓기': 'INSERT COIN · LETTER STACK', '오락기 하기': 'Play the arcade', '30층 달성!': '30 floors cleared!',
+  '가게 안에 들어가면 도장이 찍혀요. 8곳을 모두 들러 보세요.': 'Step inside a shop to get its stamp. Try visiting all 8.',
   // stamps · coupons
   'STAMP TOUR · 가게 도장판': 'STAMP TOUR · Shop card', '가게 8곳 도장 모으기': 'Collect 8 shop stamps', '가게 도장판': 'Shop stamp card',
   '가게 안에 들어가면 도장이 찍혀요. 8곳을 모두 들르면 페어타입 폰트 할인 쿠폰(500원)을 드려요.': 'Step inside a shop to get its stamp. Visit all 8 for a Peartype font coupon (₩500 off).',
@@ -131,6 +133,8 @@ const RULES = [
   [/^(\d+)F 달성$/, (m) => m[1] + 'F reached'],
   [/^(\d+)층 쌓기$/, (m) => 'Stack ' + m[1] + ' floors'],
   [/^(\d+)층을 쌓으면 폰트 할인 쿠폰을 받아요\. (\d+)층 남았어요!$/, (m) => 'Stack ' + m[1] + ' floors to win a font coupon. ' + m[2] + ' to go!'],
+  [/^(\d+)층까지 쌓아 보세요\. (\d+)층 남았어요!$/, (m) => 'Stack up to ' + m[1] + ' floors. ' + m[2] + ' to go!'],
+  [/^(\d+)층 달성!$/, (m) => m[1] + ' floors cleared!'],
   [/^(.+) 감상하기$/, (m, T) => 'View ' + T(m[1])],
   [/^(.+) 문의하기$/, (m, T) => 'Ask about ' + T(m[1]).toLowerCase()],
   [/^(.+) 문의$/, (m, T) => T(m[1]) + ' inquiry'],
